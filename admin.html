@@ -242,21 +242,6 @@ main.sm{max-width:520px;padding:0}
 .g2 .lb{margin-top:0!important}
 .rl-row .ta{min-height:72px;background:#fff}
 .bn-row{background:#f6f9ff}
-
-.pay-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media(max-width:600px){.pay-grid{grid-template-columns:1fr}}
-.order-admin{border:1px solid var(--bd);border-radius:16px;padding:14px;margin:12px 0;background:#fff}
-.order-admin .oa-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
-.order-admin .oa-id{font-weight:800;font-size:14px;overflow-wrap:anywhere}
-.order-admin .oa-status{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:#fff7ed;color:#9a3412}
-.order-admin .oa-status.Approved{background:#dcfce7;color:#166534}
-.order-admin .oa-status.Rejected{background:#fee2e2;color:#991b1b}
-.order-admin .oa-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;color:var(--mu);font-size:13px}
-.order-admin .oa-info b{display:block;color:var(--tx);overflow-wrap:anywhere}
-.order-admin .oa-actions{display:flex;gap:8px;flex-wrap:wrap}
-.order-admin .oa-actions .btn{height:38px;font-size:13px}
-.order-admin .oa-actions .btn.danger{background:#fff;color:var(--err);border:1px solid #fecaca;box-shadow:none}
-
 </style>
 </head>
 <body>
@@ -382,58 +367,8 @@ async function enter(){
   notifyGh();
 }
 
-async function renderDiamondStock(root){
-  root.innerHTML='<div class="card"><h2><span class="n">1</span>Diamond Wallet</h2>'+
-    '<p class="d">Supplier থেকে কেনা ডায়মন্ড এখানে যোগ করুন। কাস্টমারের অর্ডার Approve করলে বিক্রির ডায়মন্ড স্বয়ংক্রিয়ভাবে Wallet থেকে কমবে।</p>'+
-    '<div style="font-size:13px;color:var(--mu);font-weight:700;margin:8px 0 5px">বর্তমান Wallet Balance</div>'+
-    '<div id="diamondCurrent" style="font-size:32px;font-weight:800;color:var(--v);margin-bottom:18px">Loading...</div>'+
-    '<label class="lb" for="diamondAmountInput">ডায়মন্ডের পরিমাণ</label>'+
-    '<input class="inp" id="diamondAmountInput" type="number" min="1" max="1000000000" step="1" inputmode="numeric" placeholder="যেমন: 5000">'+
-    '<label class="lb" for="diamondNoteInput" style="margin-top:10px">নোট (ঐচ্ছিক)</label>'+
-    '<input class="inp" id="diamondNoteInput" maxlength="120" placeholder="যেমন: Supplier থেকে কেনা">'+
-    '<div class="btns" style="margin-top:14px"><button type="button" class="btn" id="diamondAddBtn">+ Add Diamond</button><button type="button" class="btn ghost" id="diamondDeductBtn">− Deduct Diamond</button><button type="button" class="btn ghost" id="diamondStockRefresh">Refresh</button></div></div>'+
-    '<div class="card" style="margin-top:14px"><h3>Wallet History</h3><div id="diamondHistory"><div class="soon">Loading history...</div></div></div>'+
-    '<div class="note info">Add করলে কেনা ডায়মন্ড যোগ হবে। Deduct করলে হাতে থাকা ডায়মন্ড কমবে। অর্ডার Approve করলেও বিক্রির পরিমাণ স্বয়ংক্রিয়ভাবে কমবে।</div>';
-  var current=$('#diamondCurrent',root),input=$('#diamondAmountInput',root),note=$('#diamondNoteInput',root);
-  var history=$('#diamondHistory',root),add=$('#diamondAddBtn',root),deduct=$('#diamondDeductBtn',root);
-  async function load(){
-    current.textContent='Loading...';
-    try{
-      var d=await api('/api/admin/diamond-stock');
-      current.textContent=Number(d.stock||0).toLocaleString('en-US')+' 💎';
-      var h=await api('/api/admin/diamond-stock/transactions');
-      var rows=Array.isArray(h.transactions)?h.transactions:[];
-      if(!rows.length){history.innerHTML='<div class="soon">এখনো কোনো Wallet History নেই</div>';return;}
-      history.innerHTML=rows.map(function(t){
-        var plus=t.action==='add',set=t.action==='set';
-        var label=plus?'Added':set?'Balance Set':t.source==='order'?'Order Approved':'Deducted';
-        var sign=plus?'+':set?'=':'−';
-        var color=plus?'#16a34a':set?'var(--v)':'#dc2626';
-        return '<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)"><div style="min-width:0"><b>'+label+'</b><div style="font-size:12px;color:var(--mu);overflow-wrap:anywhere">'+esc(t.note||'—')+' · '+(t.createdAt?new Date(t.createdAt).toLocaleString():'')+'</div><div style="font-size:11px;color:var(--mu)">Balance: '+Number(t.balance||0).toLocaleString('en-US')+'</div></div><b style="white-space:nowrap;color:'+color+'">'+sign+Number(t.amount||0).toLocaleString('en-US')+' 💎</b></div>';
-      }).join('');
-    }catch(e){current.textContent='Load failed';history.textContent=e.message;toast(e.message,'bad');}
-  }
-  async function adjust(action,button){
-    var n=Number(input.value);
-    if(!Number.isSafeInteger(n)||n<=0||n>1000000000){toast('সঠিক পূর্ণসংখ্যা দিন','bad');return;}
-    button.disabled=true;
-    try{
-      await api('/api/admin/diamond-stock/adjust',{action:action,amount:n,note:note.value.trim()});
-      input.value='';note.value='';toast(action==='add'?'Diamond added to wallet':'Diamond deducted from wallet','ok');await load();
-    }catch(e){toast(e.message,'bad');}
-    button.disabled=false;
-  }
-  add.onclick=function(){adjust('add',add)};
-  deduct.onclick=function(){adjust('deduct',deduct)};
-  $('#diamondStockRefresh',root).onclick=load;
-  await load();
-}
-
 var SECTIONS=[
-  {id:'site',title:'Site Editor',icon:'edit',render:renderSite},
-  {id:'payments',title:'Payment Settings',icon:'wal',render:renderPayments},
-  {id:'stock',title:'Diamond Stock',icon:'edit',render:renderDiamondStock},
-  {id:'orders',title:'Payment Orders',icon:'edit',render:renderOrders}
+  {id:'site',title:'Site Editor',icon:'edit',render:renderSite}
 ];
 
 function openMenu(){
@@ -908,85 +843,6 @@ function drawProduct(b,key){
     };
     b.appendChild(z);
   }
-}
-
-
-async function renderPayments(root){
-  var p=state.cfg.payments||{bKash:'',Rocket:'',Nagad:''};
-  root.innerHTML=
-    '<div class="card"><h2><span class="n">1</span>Payment Numbers</h2>'+
-    '<p class="d">গ্রাহকরা পেমেন্ট করার সময় এই নম্বরগুলো দেখতে পাবেন। যে নম্বর চালু রাখতে চান সেটি লিখুন; ফাঁকা রাখলে সেই মাধ্যমটি সাইটে দেখাবে না।</p>'+
-    '<div class="pay-grid">'+
-    '<div><label class="lb">bKash Number</label><input class="inp" id="payBkash" inputmode="tel" maxlength="20" placeholder="01XXXXXXXXX"></div>'+
-    '<div><label class="lb">Rocket Number</label><input class="inp" id="payRocket" inputmode="tel" maxlength="20" placeholder="01XXXXXXXXX"></div>'+
-    '<div><label class="lb">Nagad Number</label><input class="inp" id="payNagad" inputmode="tel" maxlength="20" placeholder="01XXXXXXXXX"></div>'+
-    '</div><div class="btns" style="margin-top:14px"><button type="button" class="btn" id="paySave">Save Payment Numbers</button></div></div>'+
-    '<div class="note info">শুধু আপনার নিজের/অনুমোদিত পেমেন্ট নম্বর ব্যবহার করুন। নম্বর সেট করলেই স্বয়ংক্রিয় যাচাই হয় না; Transaction ID মিলিয়ে Admin-কে Approve করতে হবে।</div>';
-  $('#payBkash',root).value=p.bKash||'';
-  $('#payRocket',root).value=p.Rocket||'';
-  $('#payNagad',root).value=p.Nagad||'';
-  $('#paySave',root).onclick=async function(){
-    var btn=this;btn.disabled=true;
-    try{
-      var result=await api('/api/admin/payment-settings',{settings:{
-        bkash:$('#payBkash',root).value.trim(),
-        nagad:$('#payNagad',root).value.trim(),
-        rocket:$('#payRocket',root).value.trim()
-      }});
-      state.cfg.payments={
-        bKash:result.settings.bkash||'',
-        Nagad:result.settings.nagad||'',
-        Rocket:result.settings.rocket||''
-      };
-      toast('Payment numbers saved','ok');
-    }catch(e){toast(e.message,'bad')}
-    btn.disabled=false;
-  };
-}
-
-async function renderOrders(root){
-  root.innerHTML='<div class="card"><h2><span class="n">1</span>Payment Requests</h2>'+
-    '<p class="d">গ্রাহকের Transaction ID যাচাই করে তারপর Approve অথবা Reject করুন। Wallet Add Money Approve করলে Wallet-এ টাকা যোগ হবে; Diamond Product Order Approve করলে মোট Diamond Stock থেকে প্যাকেজের Diamond সংখ্যা কমবে।</p>'+
-    '<button type="button" class="btn ghost" id="ordersRefresh">Refresh Payments</button>'+
-    '<div id="ordersList" style="margin-top:12px"><div class="soon">Loading payments...</div></div></div>';
-  var list=$('#ordersList',root);
-  async function load(){
-    list.innerHTML='<div class="soon">Loading payments...</div>';
-    try{
-      var response=await api('/api/admin/deposits');
-      var items=response.deposits||[];
-      if(!items.length){list.innerHTML='<div class="soon">এখনো কোনো Payment Request আসেনি।</div>';return;}
-      list.innerHTML='';
-      items.forEach(function(o){
-        var d=new Date(o.createdAt);
-        var date=isNaN(d.getTime())?String(o.createdAt||''):d.toLocaleString('en-GB');
-        var card=document.createElement('article');card.className='order-admin';
-        card.innerHTML='<div class="oa-head"><div class="oa-id">Payment #'+esc(o.id)+'</div>'+
-          '<span class="oa-status '+esc(o.status)+'">'+esc(o.status)+'</span></div>'+
-          '<div class="oa-info">'+
-          '<div>Username<b>'+esc(o.username||'—')+'</b></div><div>Amount<b>৳'+Number(o.amount||0).toFixed(2)+'</b></div>'+
-          '<div>Payment<b>'+esc(o.method||'')+'</b></div><div>Type<b>'+(o.purpose==='product'?'Product Order':'Wallet Add Money')+'</b></div>'+(o.purpose==='product'?'<div>Product<b>'+esc(o.product||'')+'</b></div><div>Player UID<b>'+esc(o.playerUid||'')+'</b></div>':'')+'<div>Transaction ID<b>'+esc(o.trxid||'')+'</b></div>'+
-          '<div>Request time<b>'+esc(date)+'</b></div></div>';
-        if(o.status==='Pending'){
-          var actions=document.createElement('div');actions.className='oa-actions';
-          var yes=document.createElement('button');yes.type='button';yes.className='btn';yes.textContent='Approve';
-          var no=document.createElement('button');no.type='button';no.className='btn danger';no.textContent='Reject';
-          async function setStatus(status,button){
-            if(!confirm('Payment #'+o.id+' - '+status+'?'))return;
-            button.disabled=true;
-            try{await api('/api/admin/deposits/status',{id:o.id,status:status});toast('Payment '+status,'ok');await load();}
-            catch(e){toast(e.message,'bad');button.disabled=false;}
-          }
-          yes.onclick=function(){setStatus('Approved',yes)};
-          no.onclick=function(){setStatus('Rejected',no)};
-          actions.appendChild(yes);actions.appendChild(no);card.appendChild(actions);
-        }
-        list.appendChild(card);
-      });
-    }catch(e){list.innerHTML='<div class="note bad">'+esc(e.message)+'</div>';}
-  }
-  $('#ordersRefresh',root).onclick=load;
-  await load();
 }
 
 (async function(){
