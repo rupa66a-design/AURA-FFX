@@ -44,5 +44,11 @@
       "createdAt": "2026-12-03T15:12:52.015Z"
     }
   ],
-  "sessions": []
+  "sessions": [
+    {
+      "tokenHash": "9e49b0788aa89fcd6431d3e5aadc0448320ebb7d331eb84d14736c44afc2d1ce",
+      "userId": "ede66079d60a62b007f9f924beed7a5e0fec082d",
+      "expires": 1798902773612
+    }
+  ]
 }
