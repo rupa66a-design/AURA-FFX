@@ -2062,7 +2062,7 @@ setInterval(fetchFreshAccountConfig, 15000);
   if (navAcc) navAcc.addEventListener('click', function(e){ e.preventDefault(); openAcc(); });
 
   // মেনু আইটেমে ক্লিক: এখানে নিজের পেজের লিংক বসান
-  var PAGES = { account:'#', orders:'#', codes:'#', transaction:'#', addmoney:'#' };
+  var PAGES = { account:'#', orders:'#', codes:'#', transaction:'#', addmoney:'/addmoney.html' };
   document.querySelectorAll('.acc-it[data-go]').forEach(function(a){
     a.addEventListener('click', function(e){
       var go = a.getAttribute('data-go');
@@ -2695,7 +2695,7 @@ setInterval(fetchFreshAccountConfig, 15000);
 (function(){
   var panel=document.getElementById('accPanel');
   var navLinks=[].slice.call(document.querySelectorAll('nav.nav a'));
-  var ADD_MONEY_URL='#'; // "Add Money" বাটনের পেজের লিংক এখানে বসান
+  var ADD_MONEY_URL='/addmoney.html';
   function $(id){return document.getElementById(id)}
   function toast(m){var t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(function(){t.classList.remove('show')},2200);}
 

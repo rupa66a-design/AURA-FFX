@@ -19,6 +19,8 @@ const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT_DIR, 'data'
 const GOOGLE_CLIENT_ID = (process.env.GOOGLE_CLIENT_ID || process.env['GOOGLE-ID'] || process.env.GOOGLE_ID || '').trim();
 const AUTH_SESSION_SECRET = process.env.AUTH_SESSION_SECRET || ADMIN_PASSWORD || crypto.randomBytes(32).toString('hex');
 const CUSTOMER_DB_FILE = path.join(DATA_DIR, 'users.json');
+const BKASH_NUMBER = String(process.env.BKASH_NUMBER || '').trim();
+const NAGAD_NUMBER = String(process.env.NAGAD_NUMBER || '').trim();
 const CUSTOMER_SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
 const CONFIG_FILE = path.join(DATA_DIR, 'config.json');
@@ -685,7 +687,7 @@ let customerDbChain = Promise.resolve();
 async function readCustomerDb() {
   if (!process.env.DATA_DIR) throw new Error('Customer account নিরাপদে রাখতে Render Persistent Disk লাগবে। Environment-এ DATA_DIR=/var/data সেট করুন।');
   try { return JSON.parse(fs.readFileSync(CUSTOMER_DB_FILE, 'utf8')); }
-  catch (e) { if (e.code === 'ENOENT') return { users: [] }; throw new Error('Customer database পড়া যাচ্ছে না'); }
+  catch (e) { if (e.code === 'ENOENT') return { users: [], deposits: [] }; throw new Error('Customer database পড়া যাচ্ছে না'); }
 }
 async function writeCustomerDb(db) {
   if (!process.env.DATA_DIR) throw new Error('Customer account নিরাপদে রাখতে Render Persistent Disk লাগবে।');
@@ -698,6 +700,7 @@ function withCustomerDb(fn) {
   const task = customerDbChain.then(async function () {
     const db = await readCustomerDb();
     if (!db || !Array.isArray(db.users)) throw new Error('Customer database format ঠিক নেই');
+    if (!Array.isArray(db.deposits)) db.deposits = [];
     const result = await fn(db);
     await writeCustomerDb(db);
     return result;
@@ -718,6 +721,38 @@ function passwordHash(password, salt) {
   });
 }
 function validEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254; }
+async function handleWalletApi(req, res, pathname) {
+  if (req.method === 'GET' && pathname === '/api/wallet/methods') {
+    return sendJson(res, 200, { methods: [
+      ...(BKASH_NUMBER ? [{ id: 'bkash', name: 'bKash', number: BKASH_NUMBER }] : []),
+      ...(NAGAD_NUMBER ? [{ id: 'nagad', name: 'Nagad', number: NAGAD_NUMBER }] : [])
+    ] });
+  }
+  const user = await findCustomer(req);
+  if (!user) return sendJson(res, 401, { error: 'Add Money করতে আগে Login করুন' });
+  if (req.method === 'GET' && pathname === '/api/wallet/deposits') {
+    const db = await readCustomerDb();
+    return sendJson(res, 200, { deposits: (db.deposits || []).filter(x => x.userId === user.id).slice(-30).reverse() });
+  }
+  if (req.method === 'POST' && pathname === '/api/wallet/deposit') {
+    const body = await readJson(req, 4096);
+    const amount = Number(body.amount);
+    const method = String(body.method || '').toLowerCase();
+    const trxId = String(body.trxId || '').trim().replace(/\s+/g, '').slice(0, 100);
+    const allowed = method === 'bkash' ? BKASH_NUMBER : method === 'nagad' ? NAGAD_NUMBER : '';
+    if (!allowed) return sendJson(res, 400, { error: 'এই পেমেন্ট মাধ্যম চালু নেই' });
+    if (!Number.isFinite(amount) || amount < 10 || amount > 50000) return sendJson(res, 400, { error: '১০ থেকে ৫০,০০০ টাকার মধ্যে Amount দিন' });
+    if (trxId.length < 5) return sendJson(res, 400, { error: 'সঠিক Transaction ID দিন' });
+    const item = await withCustomerDb(function(db) {
+      if (db.deposits.some(x => x.trxId.toLowerCase() === trxId.toLowerCase())) throw new Error('এই Transaction ID আগে জমা হয়েছে');
+      const d = { id: crypto.randomBytes(8).toString('hex'), userId: user.id, name: user.name, email: user.email, method, amount: Math.round(amount * 100) / 100, trxId, status: 'Pending', createdAt: new Date().toISOString() };
+      db.deposits.push(d); return d;
+    });
+    return sendJson(res, 201, { ok: true, deposit: item, message: 'রিকোয়েস্ট জমা হয়েছে। Admin যাচাই করে Wallet-এ টাকা যোগ করবেন।' });
+  }
+  return sendJson(res, 404, { error: 'Not found' });
+}
+
 async function handleCustomerAuth(req, res, pathname) {
   if (req.method === 'GET' && pathname === '/api/auth/config') return sendJson(res, 200, { googleClientId: GOOGLE_CLIENT_ID });
   if (req.method === 'GET' && pathname === '/api/auth/me') {
@@ -789,6 +824,7 @@ async function handleCustomerAuth(req, res, pathname) {
 async function handleApi(req, res, pathname) {
   try {
     if (pathname.startsWith('/api/auth/')) return await handleCustomerAuth(req, res, pathname);
+    if (pathname.startsWith('/api/wallet/')) return await handleWalletApi(req, res, pathname);
     if (req.method === 'POST' && pathname === '/api/admin/login') {
       if (!ADMIN_PASSWORD) return sendJson(res, 503, { error: 'Render এ FFX-PASS সেট করা নেই। Environment এ FFX-PASS যোগ করে আবার Deploy করুন।' });
       const ip = clientIp(req);
@@ -807,6 +843,29 @@ async function handleApi(req, res, pathname) {
 
     if (!pathname.startsWith('/api/admin/')) return sendJson(res, 404, { error: 'Not found' });
     if (!isAuthed(req)) return sendJson(res, 401, { error: 'লগইন করুন' });
+
+    if (req.method === 'GET' && pathname === '/api/admin/deposits') {
+      const db = await readCustomerDb();
+      return sendJson(res, 200, { deposits: (db.deposits || []).slice().reverse() });
+    }
+    const depositMatch = pathname.match(/^\/api\/admin\/deposits\/([a-f0-9]+)$/);
+    if (req.method === 'POST' && depositMatch) {
+      const body = await readJson(req, 4096);
+      const status = String(body.status || '');
+      if (!['Approved', 'Rejected'].includes(status)) return sendJson(res, 400, { error: 'ভুল Status' });
+      const result = await withCustomerDb(function(db) {
+        const d = (db.deposits || []).find(x => x.id === depositMatch[1]);
+        if (!d || d.status !== 'Pending') throw new Error('রিকোয়েস্ট পাওয়া যায়নি অথবা আগে প্রসেস হয়েছে');
+        d.status = status; d.reviewedAt = new Date().toISOString();
+        if (status === 'Approved') {
+          const u = db.users.find(x => x.id === d.userId);
+          if (!u) throw new Error('ব্যবহারকারীর Account পাওয়া যায়নি');
+          u.balance = Math.round((Number(u.balance || 0) + Number(d.amount)) * 100) / 100;
+        }
+        return d;
+      });
+      return sendJson(res, 200, { ok: true, deposit: result });
+    }
 
     if (req.method === 'GET' && pathname === '/api/admin/config') {
       return sendJson(res, 200, currentView());
@@ -977,6 +1036,8 @@ function handle(req, res) {
   if (pathname.startsWith('/api/')) {
     return handleApi(req, res, pathname);
   }
+
+  if (pathname === '/addmoney' || pathname === '/addmoney/') pathname = '/addmoney.html';
 
   if (pathname === '/admin' || pathname === '/admin/') {
     const f = path.join(ROOT_DIR, 'admin.html');
