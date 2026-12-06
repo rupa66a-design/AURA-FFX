@@ -1,7 +1,7 @@
 {
   "name": "ff-topup",
   "version": "1.0.0",
-  "description": "Free Fire Topup Website",
+  "description": "AURA FFX TRX Free Fire Topup Website with customer authentication",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

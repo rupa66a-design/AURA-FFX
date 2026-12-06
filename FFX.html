@@ -11,7 +11,7 @@
 <link rel="shortcut icon" href="Main logo.jpg">
 <link rel="apple-touch-icon" href="Main logo.jpg">
 <meta property="og:image" content="Main logo.jpg">
-<title>Nickname</title>
+<title>AURA FFX TRX</title>
 <script>
 // =======================================================
 // INSTANT CONFIG LOADER & CACHE-BUSTER (Render Live Update)
@@ -20,7 +20,7 @@ window.ACCOUNT_CONFIG = window.ACCOUNT_CONFIG || {};
 
 function syncAccountLinks() {
   var siteName = (typeof website_name !== 'undefined' ? website_name : (window.website_name || (window.ACCOUNT_CONFIG && window.ACCOUNT_CONFIG.websiteName) || '')).trim();
-  if (!siteName) siteName = 'Nickname';
+  if (!siteName) siteName = 'AURA FFX TRX';
 
   document.title = siteName;
   document.querySelectorAll('[data-site-name]').forEach(function(el) {
@@ -781,134 +781,6 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
 .ac-mi .go{margin-left:auto;color:#94a3b8;font-size:17px}
 .ac-mi.out{color:#b42318}
 .ac-mi.out .mi{background:#fee4e2;color:#b42318}
-
-/* ===== LOGIN PAGE ===== */
-#lgView{padding-left:10px;padding-right:10px;padding-bottom:130px}
-.lg-hero{position:relative;margin-top:16px;padding:26px 20px 22px;border-radius:32px;overflow:hidden;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#3b82f6 0%,rgba(59,130,246,0) 55%),linear-gradient(145deg,#0a1640 0%,#12308f 50%,#1d4ed8 100%);box-shadow:0 30px 60px -28px rgba(29,78,216,.9),inset 0 1px 0 rgba(255,255,255,.25)}
-.lg-hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:26px 26px;-webkit-mask-image:radial-gradient(80% 80% at 80% 20%,#000,transparent);mask-image:radial-gradient(80% 80% at 80% 20%,#000,transparent)}
-.lg-orb{position:absolute;border-radius:50%;filter:blur(30px);pointer-events:none}
-.lg-orb.o1{width:170px;height:170px;right:-40px;top:-50px;background:rgba(147,197,253,.55)}
-.lg-orb.o2{width:140px;height:140px;left:-50px;bottom:-60px;background:rgba(96,165,250,.45)}
-.lg-eye{position:relative;display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:10.5px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#dbeafe}
-.lg-eye i{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,.7);animation:lgPulse 1.8s infinite}
-@keyframes lgPulse{70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
-.lg-hero h1{position:relative;margin-top:16px;font-size:38px;line-height:1.02;font-weight:900;letter-spacing:-1.4px;color:#fff}
-.lg-hero h1 span{display:block;background:linear-gradient(100deg,#bfdbfe 0%,#fff 30%,#93c5fd 55%,#fff 80%,#bfdbfe 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:lgShine 4s linear infinite}
-@keyframes lgShine{to{background-position:-220% 0}}
-.lg-hero p{position:relative;margin-top:12px;max-width:58%;font-size:13.5px;line-height:1.65;color:rgba(255,255,255,.8)}
-.lg-chips{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.lg-chips span{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);font-size:12px;font-weight:700;color:#e0ecff}
-.lg-chips svg{font-size:14px;color:#93c5fd}
-.lg-emb{position:absolute;right:18px;top:74px;width:132px;height:132px;display:grid;place-items:center}
-.lg-emb .r{position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(255,255,255,.4);animation:lgSpin 18s linear infinite}
-.lg-emb .r.r2{inset:16px;border:1.5px solid rgba(147,197,253,.5);border-top-color:transparent;border-bottom-color:transparent;animation-duration:9s;animation-direction:reverse}
-@keyframes lgSpin{to{transform:rotate(360deg)}}
-.lg-emb .core{position:relative;width:70px;height:70px;border-radius:24px;display:grid;place-items:center;font-size:34px;color:#fff;background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 18px 34px -12px rgba(0,0,20,.6),inset 0 1px 0 rgba(255,255,255,.6);animation:lgFloat 3.4s ease-in-out infinite}
-.lg-emb .core svg{stroke-width:1.6;filter:drop-shadow(0 4px 8px rgba(0,0,40,.4))}
-@keyframes lgFloat{50%{transform:translateY(-7px)}}
-.lg-emb .dot{position:absolute;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:16px;color:var(--v);background:#fff;box-shadow:0 8px 16px -6px rgba(0,0,40,.55)}
-.lg-emb .dot.d1{top:2px;right:6px}.lg-emb .dot.d2{bottom:6px;left:0}
-
-/* ===== ADD MONEY PAGE ===== */
-#amView{padding-left:10px;padding-right:10px;padding-bottom:130px}
-.am-card{position:relative;margin-top:16px;padding:22px 20px 20px;border-radius:28px;overflow:hidden;color:#fff;background:radial-gradient(110% 90% at 0% 0%,#60a5fa 0%,rgba(96,165,250,0) 55%),linear-gradient(135deg,#0b1a4a 0%,#1e40af 55%,#2563eb 100%);box-shadow:0 26px 50px -26px rgba(29,78,216,.95),inset 0 1px 0 rgba(255,255,255,.28)}
-.am-card:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;bottom:-110px;border:30px solid rgba(255,255,255,.07)}
-.am-row{position:relative;display:flex;align-items:center;justify-content:space-between}
-.am-chip{width:44px;height:32px;border-radius:8px;background:linear-gradient(135deg,#fde68a,#f59e0b);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);position:relative}
-.am-chip:before{content:"";position:absolute;inset:6px 8px;border-radius:4px;border:1.5px solid rgba(120,53,15,.45)}
-.am-tag{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#dbeafe}
-.am-tag svg{font-size:13px}
-.am-lb{position:relative;margin-top:22px;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.7)}
-.am-bal{position:relative;margin-top:4px;font-size:42px;font-weight:900;letter-spacing:-1.5px;line-height:1.1}
-.am-bal small{font-size:24px;font-weight:800;margin-left:3px;opacity:.9}
-.am-ow{position:relative;margin-top:16px;font-size:13px;font-weight:600;letter-spacing:.5px;color:rgba(255,255,255,.78)}
-
-.am-box{margin-top:16px;padding:18px 16px;border-radius:26px;background:#fff;border:1px solid var(--bd);box-shadow:0 18px 40px -28px rgba(37,99,235,.6)}
-.am-h{display:flex;align-items:center;gap:12px}
-.am-h .ic{width:44px;height:44px;border-radius:14px;background:var(--g);color:#fff;display:grid;place-items:center;font-size:22px;flex-shrink:0;box-shadow:0 10px 18px -10px rgba(37,99,235,.9)}
-.am-h b{display:block;font-size:17.5px;font-weight:800;letter-spacing:-.3px}
-.am-h small{display:block;margin-top:2px;font-size:12.5px;color:var(--mu)}
-.am-in{display:flex;align-items:center;gap:8px;margin-top:16px;padding:6px 8px 6px 16px;border-radius:18px;background:#f5f8ff;border:1.5px solid #c7d8fb;transition:.2s}
-.am-in:focus-within{border-color:var(--v);background:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.12)}
-.am-in .tk{font-size:26px;font-weight:800;color:var(--v)}
-.am-in input{flex:1;min-width:0;width:100%;height:54px;border:0;outline:0;background:transparent;font-family:inherit;font-size:24px;font-weight:800;color:var(--tx)}
-.am-in input::placeholder{font-size:16px;font-weight:500;color:#9aa6c4}
-.am-qk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.am-qk button{height:42px;border-radius:12px;border:1.5px solid var(--bd);background:#fff;font-family:inherit;font-size:14.5px;font-weight:800;color:#1e3a8a;cursor:pointer;transition:.15s}
-.am-qk button.on{background:var(--g);border-color:transparent;color:#fff;box-shadow:0 8px 16px -8px rgba(37,99,235,.9)}
-.am-qk button:active{transform:scale(.96)}
-.am-lbl{margin-top:18px;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--mu)}
-.am-mt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.am-mt button{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:16px;border:1.5px solid var(--bd);background:#fff;font-family:inherit;font-size:13.5px;font-weight:800;color:var(--tx);cursor:pointer;transition:.15s}
-.am-mt button i{width:34px;height:34px;border-radius:11px;background:var(--c);display:block}
-.am-mt button.on{border-color:var(--v);background:#eff6ff;box-shadow:0 0 0 3px rgba(37,99,235,.14)}
-.am-mt button.on:after{content:"✓";position:absolute;top:-7px;right:-5px;width:20px;height:20px;border-radius:50%;background:var(--v);color:#fff;font-size:12px;display:grid;place-items:center}
-.am-ok{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--mu)}
-.am-ok svg{font-size:18px;color:#16a34a;flex-shrink:0}
-.am-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;margin-top:16px;border:0;border-radius:18px;background:var(--g);color:#fff;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 16px 28px -14px rgba(37,99,235,.95);transition:transform .15s}
-.am-go:active{transform:scale(.98)}
-.am-go svg{font-size:20px}
-.am-lg{display:none;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:14px;background:#eff6ff;border:1px solid #bfdbfe;font-size:13.5px;color:#1e3a8a;font-weight:600}
-.am-lg svg{font-size:20px;color:var(--v);flex-shrink:0}
-
-.am-att{margin-top:16px;padding:16px;border-radius:22px;background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1px solid #fcd34d}
-.am-att .t{display:flex;align-items:center;gap:10px}
-.am-att .t i{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#fbbf24,#f97316);color:#fff;display:grid;place-items:center;font-size:19px;flex-shrink:0}
-.am-att .t b{font-size:16px;font-weight:800;color:#92400e}
-.am-att p{margin-top:10px;font-size:14px;line-height:1.7;color:#78350f}
-
-.am-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
-.am-st div{padding:14px 6px;border-radius:18px;background:#fff;border:1px solid var(--bd);text-align:center}
-.am-st i{width:40px;height:40px;margin:0 auto;border-radius:13px;background:#dbeafe;color:var(--v);display:grid;place-items:center;font-size:20px}
-.am-st b{display:block;margin-top:8px;font-size:14px;font-weight:800}
-.am-st small{display:block;margin-top:2px;font-size:11.5px;color:var(--mu)}
-.am-sf{display:flex;align-items:center;gap:14px;margin-top:12px;padding:15px;border-radius:20px;background:#f0fdf4;border:1px solid #bbf7d0}
-.am-sf i{width:42px;height:42px;border-radius:13px;background:#16a34a;color:#fff;display:grid;place-items:center;font-size:22px;flex-shrink:0}
-.am-sf b{display:block;font-size:15.5px;font-weight:800;color:#166534}
-.am-sf small{display:block;margin-top:2px;font-size:12.5px;line-height:1.5;color:#4b6355}
-.am-tut{display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px;border-radius:20px;background:#fff;border:1px solid var(--bd)}
-.am-tut i{width:46px;height:46px;border-radius:14px;background:#ef4444;color:#fff;display:grid;place-items:center;font-size:23px;flex-shrink:0}
-.am-tut b{display:block;font-size:15px;font-weight:800}
-.am-tut small{display:block;margin-top:2px;font-size:12.5px;color:var(--mu)}
-.am-tut .go{margin-left:auto;color:var(--v);font-size:20px}
-@media(max-width:360px){.am-bal{font-size:36px}.am-in input{font-size:21px}}
-.lg-card{margin-top:16px;padding:14px;border-radius:28px;background:#fff;border:1px solid var(--bd);box-shadow:0 18px 40px -26px rgba(37,99,235,.55)}
-.lg-top{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px;border-radius:20px;background:#eff6ff;border:1px solid var(--bd)}
-.lg-top .ic{width:54px;height:54px;border-radius:17px;background:var(--g);color:#fff;display:grid;place-items:center;font-size:27px;box-shadow:0 12px 22px -10px rgba(37,99,235,.8);flex-shrink:0}
-.lg-top b{display:block;font-size:19px;font-weight:800;letter-spacing:-.4px}
-.lg-top small{display:block;margin-top:3px;font-size:13px;color:var(--mu)}
-.lg-g{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:12px;border-radius:20px;background:#fff;border:1.5px solid #bfdbfe;cursor:pointer;font-family:inherit;text-align:left;color:var(--tx);transition:transform .15s}
-.lg-g:active{transform:scale(.98)}
-.lg-g .gi{width:46px;height:46px;border-radius:13px;background:#fff;border:1px solid var(--bd);display:grid;place-items:center;flex-shrink:0}
-.lg-g .gi svg{width:26px;height:26px}
-.lg-g .tx{flex:1;min-width:0}
-.lg-g b{display:block;font-size:16.5px;font-weight:800}
-.lg-g small{display:block;margin-top:2px;font-size:13px;color:var(--mu)}
-.lg-g .go{width:40px;height:40px;border-radius:12px;background:#dbeafe;color:var(--v);display:grid;place-items:center;font-size:20px;flex-shrink:0}
-.lg-ft{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;text-align:center}
-.lg-ft .f i{width:46px;height:46px;margin:0 auto;border-radius:50%;background:#dbeafe;color:var(--v);display:grid;place-items:center;font-size:21px}
-.lg-ft b{display:block;margin-top:8px;font-size:15px;font-weight:800}
-.lg-ft small{display:block;margin-top:2px;font-size:12px;color:var(--mu)}
-.lg-safe{display:flex;align-items:center;gap:14px;margin-top:18px;padding:14px;border-radius:18px;background:#eff6ff;border:1px solid var(--bd)}
-.lg-safe .ck{width:40px;height:40px;border-radius:12px;background:var(--g);color:#fff;display:grid;place-items:center;font-size:21px;flex-shrink:0}
-.lg-safe b{display:block;font-size:15px;font-weight:800;color:var(--v)}
-.lg-safe small{display:block;margin-top:2px;font-size:12.5px;color:var(--mu)}
-.lg-foot{margin-top:14px;text-align:center;font-size:13px;color:var(--mu)}
-
-.lg-info{margin-top:26px;padding:0 6px}
-.lg-info h3{font-size:19px;font-weight:800;letter-spacing:-.4px}
-.lg-info .sub{margin-top:4px;font-size:15px;font-weight:700;color:#334155}
-.lg-nt{margin-top:14px;font-size:14px;line-height:1.75;color:var(--mu)}
-.lg-nt b{color:var(--tx)}
-.lg-tg{display:inline-flex;align-items:center;gap:12px;margin-top:14px;padding:14px 22px;border-radius:16px;background:#fff;border:1px solid var(--bd);font-size:16px;font-weight:600;box-shadow:0 8px 20px -14px rgba(20,40,90,.4)}
-.lg-tg svg{font-size:22px;color:var(--v)}
-.lg-info h2{margin-top:26px;font-size:26px;font-weight:900;letter-spacing:-.8px}
-.lg-help{display:flex;align-items:center;gap:14px;margin-top:14px;padding:16px;border-radius:20px;background:#fff;border:1px solid var(--bd);box-shadow:0 10px 24px -16px rgba(20,40,90,.4)}
-.lg-help .ti{width:46px;height:46px;border-radius:50%;background:#0a8fd6;color:#fff;display:grid;place-items:center;font-size:23px;flex-shrink:0}
-.lg-help b{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:800}
-.lg-help p{margin-top:3px;font-size:14px;color:var(--mu)}
-.lg-help .vb{width:19px;height:19px}
-@media(max-width:360px){.lg-hero h1{font-size:33px}.lg-emb{transform:scale(.82);right:6px}.lg-hero p{max-width:54%}}
 </style>
 </head>
 <body>
@@ -949,9 +821,9 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
 
 <header>
   <div class="wrap hd">
-    <a class="logo" href="#"><img src="Main logo.jpg" alt="Nickname" data-site-logo></a>
+    <a class="logo" href="#"><img src="Main logo.jpg" alt="AURA FFX TRX" data-site-logo></a>
     <div class="hr">
-      <a class="wallet" href="#add-money"><svg class="i"><use href="#wal"/></svg>0৳</a>
+      <a class="wallet" href="#"><svg class="i"><use href="#wal"/></svg>0৳</a>
       <a class="avatar" href="#account" id="avBtn" aria-label="Profile"><div class="av-inner"><svg class="i"><use href="#user"/></svg></div></a>
     </div>
   </div>
@@ -1005,7 +877,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
     <div class="pv-head"><span class="n">1</span><h2>Select Recharge</h2></div>
     <div class="pv-body">
       <div class="pk-grid" id="pkGrid">
-        <button type="button" class="pk" data-name="200 FF LIKE" data-price="35"><span>200 FF LIKE- প্রতিদিন ১ আইডিতে ১বার</span><b>BDT 35</b></button>
+        <button type="button" class="pk" data-name="200 FF LIKE" data-price="30"><span>200 FF LIKE- প্রতিদিন ১ আইডিতে ১বার</span><b>BDT 30</b></button>
         <button type="button" class="pk" data-name="3000 FF LIKE" data-price="450"><span>3000 FF LIKE- 15 দিন এ পাবেন</span><b>BDT 450</b></button>
         <button type="button" class="pk" data-name="6000 FF LIKE" data-price="900"><span>6000 FF LIKE- 30 দিন এ পাবেন</span><b>BDT 900</b></button>
         <button type="button" class="pk" data-name="12000 FF LIKE" data-price="1800"><span>12000 FF LIKE- 60 দিন এ পাবেন</span><b>BDT 1800</b></button>
@@ -1038,8 +910,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
       </div>
 
       <p class="hint"><svg class="i"><use href="#info"/></svg><span>প্রোডাক্ট কিনতে আপনার প্রয়োজন <b id="needAmt">0</b> টাকা।</span></p>
-      <p class="hint warnx" id="loginWarn"><svg class="i"><use href="#info"/></svg><span>Please Login To Purchase</span></p>
-      <a class="btn login" id="buyBtn" href="#">Login</a>
+      <a class="btn login" id="buyBtn" href="#">PAYMENT</a>
     </div>
   </section>
 
@@ -1067,17 +938,17 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
     <div class="pv-head"><span class="n">1</span><h2>Select Recharge</h2></div>
     <div class="pv-body">
       <div class="pk-grid" id="uidPkGrid">
-        <button type="button" class="pk" data-name="WEEKLY" data-price="200"><span>WEEKLY</span><b>BDT 200</b></button>
-        <button type="button" class="pk" data-name="MONTHLY" data-price="800"><span>MONTHLY</span><b>BDT 800</b></button>
-        <button type="button" class="pk" data-name="25 Diamond" data-price="20"><span>25 Diamond</span><b>BDT 20</b></button>
-        <button type="button" class="pk" data-name="50 Diamond" data-price="40"><span>50 Diamond</span><b>BDT 40</b></button>
-        <button type="button" class="pk" data-name="115 Diamond" data-price="85"><span>115 Diamond</span><b>BDT 85</b></button>
-        <button type="button" class="pk" data-name="240 Diamond" data-price="155"><span>240 Diamond</span><b>BDT 155</b></button>
-        <button type="button" class="pk" data-name="355 Diamond" data-price="240"><span>355 Diamond</span><b>BDT 240</b></button>
-        <button type="button" class="pk" data-name="480 Diamond" data-price="347"><span>480 Diamond</span><b>BDT 347</b></button>
-        <button type="button" class="pk" data-name="610 Diamond" data-price="433"><span>610 Diamond</span><b>BDT 433</b></button>
-        <button type="button" class="pk" data-name="850 Diamond" data-price="560"><span>850 Diamond</span><b>BDT 560</b></button>
-        <button type="button" class="pk" data-name="1240 Diamond" data-price="810"><span>1240 Diamond</span><b>BDT 810</b></button>
+        <button type="button" class="pk" data-name="WEEKLY" data-price="158"><span>WEEKLY</span><b>BDT 158</b></button>
+        <button type="button" class="pk" data-name="MONTHLY" data-price="790"><span>MONTHLY</span><b>BDT 790</b></button>
+        <button type="button" class="pk" data-name="25 Diamond" data-price="22"><span>25 Diamond</span><b>BDT 22</b></button>
+        <button type="button" class="pk" data-name="50 Diamond" data-price="36"><span>50 Diamond</span><b>BDT 36</b></button>
+        <button type="button" class="pk" data-name="115 Diamond" data-price="79"><span>115 Diamond</span><b>BDT 79</b></button>
+        <button type="button" class="pk" data-name="240 Diamond" data-price="158"><span>240 Diamond</span><b>BDT 158</b></button>
+        <button type="button" class="pk" data-name="355 Diamond" data-price="237"><span>355 Diamond</span><b>BDT 237</b></button>
+        <button type="button" class="pk" data-name="480 Diamond" data-price="316"><span>480 Diamond</span><b>BDT 316</b></button>
+        <button type="button" class="pk" data-name="610 Diamond" data-price="400"><span>610 Diamond</span><b>BDT 400</b></button>
+        <button type="button" class="pk" data-name="850 Diamond" data-price="558"><span>850 Diamond</span><b>BDT 558</b></button>
+        <button type="button" class="pk" data-name="1240 Diamond" data-price="800"><span>1240 Diamond</span><b>BDT 800</b></button>
         <button type="button" class="pk" data-name="2530 Diamond" data-price="1610"><span>2530 Diamond</span><b>BDT 1610</b></button>
         <button type="button" class="pk" data-name="5060 Diamond" data-price="3220"><span>5060 Diamond</span><b>BDT 3220</b></button>
         <button type="button" class="pk" data-name="10120 Diamond" data-price="6440"><span>10120 Diamond</span><b>BDT 6440</b></button>
@@ -1116,8 +987,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
         <button type="button" class="rf" id="uidRf" aria-label="Refresh"><svg class="i"><use href="#refresh"/></svg></button>
       </div>
       <p class="hint need"><svg class="i"><use href="#info"/></svg><span>প্রোডাক্ট কিনতে আপনার প্রয়োজন <b id="uidNeed">0</b> ৳ ।</span></p>
-      <p class="hint warnx" id="uidLoginWarn"><svg class="i"><use href="#info"/></svg><span>Please Login To Purchase</span></p>
-      <a class="btn login" id="uidBuy" href="#">Login</a>
+      <a class="btn login" id="uidBuy" href="#">PAYMENT</a>
     </div>
   </section>
 
@@ -1138,7 +1008,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
     <h2>Contact Us</h2>
     <a class="pv-help" href="#" data-link="telegram-channel">
       <span class="ti"><svg class="f"><use href="#tg"/></svg></span>
-      <span><b>Telegram HelpLine <svg class="vb" viewBox="0 0 24 24"><path fill="#2979ff" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.67-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.34 2.19c-1.39-.46-2.9-.2-3.91.81s-1.27 2.52-.81 3.91C2.63 9.33 1.75 10.57 1.75 12s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.27 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.67-.88 3.34-2.19c1.39.46 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"/><polygon fill="#fff" points="9.65 16.4 5.8 12.55 7.2 11.15 9.65 13.6 16.8 6.45 18.2 7.85"/></svg></b><p>সকাল ৯টা থেকে রাত ১০টা</p></span>
+      <span><b>Telegram HelpLine <svg class="vb" viewBox="0 0 24 24"><path fill="#2979ff" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.67-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.34 2.19c-1.39-.46-2.9-.2-3.91.81s-1.27 2.52-.81 3.91C2.63 9.33 1.75 10.57 1.75 12s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.27 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.67-.88 3.34-2.19c1.39.46 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"/><polygon fill="#fff" points="9.65 16.4 5.8 12.55 7.2 11.15 9.65 13.6 16.8 6.45 18.2 7.85"/></svg></b><p>সকাল ৮টা থেকে রাত ১২টা</p></span>
     </a>
   </section>
 </main>
@@ -1162,10 +1032,10 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
         <button type="button" class="pk" data-name="WEEKLY" data-price="155"><span>WEEKLY</span><b>BDT 155</b></button>
         <button type="button" class="pk" data-name="2X WEEKLY" data-price="310"><span>2X WEEKLY</span><b>BDT 310</b></button>
         <button type="button" class="pk" data-name="3X WEEKLY" data-price="465"><span>3X WEEKLY</span><b>BDT 465</b></button>
-        <button type="button" class="pk" data-name="MONTHLY" data-price="800"><span>MONTHLY</span><b>BDT 800</b></button>
-        <button type="button" class="pk" data-name="2X MONTHLY" data-price="1600"><span>2X MONTHLY</span><b>BDT 1600</b></button>
-        <button type="button" class="pk" data-name="1X WEEKLY+1X MONTHLY" data-price="1000"><span>1X WEEKLY+1X MONTHLY</span><b>BDT 1000</b></button>
-        <button type="button" class="pk" data-name="3X WEEKLY+1X MONTHLY" data-price="1435"><span>3X WEEKLY+1X MONTHLY</span><b>BDT 1435</b></button>
+        <button type="button" class="pk" data-name="MONTHLY" data-price="770"><span>MONTHLY</span><b>BDT 770</b></button>
+        <button type="button" class="pk" data-name="2X MONTHLY" data-price="1540"><span>2X MONTHLY</span><b>BDT 1540</b></button>
+        <button type="button" class="pk" data-name="1X WEEKLY+1X MONTHLY" data-price="925"><span>1X WEEKLY+1X MONTHLY</span><b>BDT 925</b></button>
+        <button type="button" class="pk" data-name="3X WEEKLY+1X MONTHLY" data-price="1235"><span>3X WEEKLY+1X MONTHLY</span><b>BDT 1235</b></button>
       </div>
       <a class="how" id="wmHow" href="#"><svg class="i"><use href="#ext"/></svg><span>কিভাবে অর্ডার করবেন?</span><svg class="i ar"><use href="#arr"/></svg></a>
     </div>
@@ -1201,8 +1071,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
         <button type="button" class="rf" id="wmRf" aria-label="Refresh"><svg class="i"><use href="#refresh"/></svg></button>
       </div>
       <p class="hint need"><svg class="i"><use href="#info"/></svg><span>প্রোডাক্ট কিনতে আপনার প্রয়োজন <b id="wmNeed">0</b> ৳ ।</span></p>
-      <p class="hint warnx" id="wmLoginWarn"><svg class="i"><use href="#info"/></svg><span>Please Login To Purchase</span></p>
-      <a class="btn login" id="wmBuy" href="#">Login</a>
+      <a class="btn login" id="wmBuy" href="#">PAYMENT</a>
     </div>
   </section>
 
@@ -1244,10 +1113,10 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
     <div class="pv-head"><span class="n">1</span><h2>Select Recharge</h2></div>
     <div class="pv-body">
       <div class="pk-grid" id="wlPkGrid">
-        <button type="button" class="pk" data-name="1X Weekly Lite" data-price="45"><span>1X Weekly Lite</span><b>BDT 45</b></button>
-        <button type="button" class="pk" data-name="2X Weekly Lite" data-price="90"><span>2X Weekly Lite</span><b>BDT 90</b></button>
-        <button type="button" class="pk" data-name="3X Weekly Lite" data-price="180"><span>3X Weekly Lite</span><b>BDT 180</b></button>
-        <button type="button" class="pk" data-name="5X Weekly Lite" data-price="250"><span>5X Weekly Lite</span><b>BDT 250</b></button>
+        <button type="button" class="pk" data-name="1X Weekly Lite" data-price="40"><span>1X Weekly Lite</span><b>BDT 40</b></button>
+        <button type="button" class="pk" data-name="2X Weekly Lite" data-price="80"><span>2X Weekly Lite</span><b>BDT 80</b></button>
+        <button type="button" class="pk" data-name="3X Weekly Lite" data-price="120"><span>3X Weekly Lite</span><b>BDT 120</b></button>
+        <button type="button" class="pk" data-name="5X Weekly Lite" data-price="200"><span>5X Weekly Lite</span><b>BDT 200</b></button>
       </div>
       <a class="how" id="wlHow" href="#"><svg class="i"><use href="#ext"/></svg><span>কিভাবে অর্ডার করবেন?</span><svg class="i ar"><use href="#arr"/></svg></a>
     </div>
@@ -1283,8 +1152,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
         <button type="button" class="rf" id="wlRf" aria-label="Refresh"><svg class="i"><use href="#refresh"/></svg></button>
       </div>
       <p class="hint need"><svg class="i"><use href="#info"/></svg><span>প্রোডাক্ট কিনতে আপনার প্রয়োজন <b id="wlNeed">0</b> ৳ ।</span></p>
-      <p class="hint warnx" id="wlLoginWarn"><svg class="i"><use href="#info"/></svg><span>Please Login To Purchase</span></p>
-      <a class="btn login" id="wlBuy" href="#">Login</a>
+      <a class="btn login" id="wlBuy" href="#">PAYMENT</a>
     </div>
   </section>
 
@@ -1326,13 +1194,13 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
     <div class="pv-head"><span class="n">1</span><h2>Select Recharge</h2></div>
     <div class="pv-body">
       <div class="pk-grid" id="luPkGrid">
-        <button type="button" class="pk" data-name="Level Up Package - Level 6" data-price="48"><span>Level Up Package - Level 6</span><b>BDT 48</b></button>
-        <button type="button" class="pk" data-name="Level Up Package - Level 10" data-price="77"><span>Level Up Package - Level 10</span><b>BDT 77</b></button>
-        <button type="button" class="pk" data-name="Level Up Package - Level 15" data-price="80"><span>Level Up Package - Level 15</span><b>BDT 80</b></button>
-        <button type="button" class="pk" data-name="Level Up Package - Level 20" data-price="80"><span>Level Up Package - Level 20</span><b>BDT 80</b></button>
-        <button type="button" class="pk" data-name="Level Up Package - Level 25" data-price="80"><span>Level Up Package - Level 25</span><b>BDT 80</b></button>
-        <button type="button" class="pk" data-name="Level Up Package - Level 30" data-price="120"><span>Level Up Package - Level 30</span><b>BDT 120</b></button>
-        <button type="button" class="pk" data-name="Full Level Up (1270 Diamond)" data-price="455"><span>Full Level Up (1270 Diamond)</span><b>BDT 455</b></button>
+        <button type="button" class="pk" data-name="Level Up Package - Level 6" data-price="43"><span>Level Up Package - Level 6</span><b>BDT 43</b></button>
+        <button type="button" class="pk" data-name="Level Up Package - Level 10" data-price="75"><span>Level Up Package - Level 10</span><b>BDT 75</b></button>
+        <button type="button" class="pk" data-name="Level Up Package - Level 15" data-price="75"><span>Level Up Package - Level 15</span><b>BDT 75</b></button>
+        <button type="button" class="pk" data-name="Level Up Package - Level 20" data-price="75"><span>Level Up Package - Level 20</span><b>BDT 75</b></button>
+        <button type="button" class="pk" data-name="Level Up Package - Level 25" data-price="75"><span>Level Up Package - Level 25</span><b>BDT 75</b></button>
+        <button type="button" class="pk" data-name="Level Up Package - Level 30" data-price="105"><span>Level Up Package - Level 30</span><b>BDT 105</b></button>
+        <button type="button" class="pk" data-name="Full Level Up (1270 Diamond)" data-price="448"><span>Full Level Up (1270 Diamond)</span><b>BDT 448</b></button>
       </div>
       <a class="how" id="luHow" href="#"><svg class="i"><use href="#ext"/></svg><span>কিভাবে অর্ডার করবেন?</span><svg class="i ar"><use href="#arr"/></svg></a>
     </div>
@@ -1368,8 +1236,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
         <button type="button" class="rf" id="luRf" aria-label="Refresh"><svg class="i"><use href="#refresh"/></svg></button>
       </div>
       <p class="hint need"><svg class="i"><use href="#info"/></svg><span>প্রোডাক্ট কিনতে আপনার প্রয়োজন <b id="luNeed">0</b> ৳ ।</span></p>
-      <p class="hint warnx" id="luLoginWarn"><svg class="i"><use href="#info"/></svg><span>Please Login To Purchase</span></p>
-      <a class="btn login" id="luBuy" href="#">Login</a>
+      <a class="btn login" id="luBuy" href="#">PAYMENT</a>
     </div>
   </section>
 
@@ -1390,7 +1257,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
     <h2>Contact Us</h2>
     <a class="pv-help" href="#" data-link="telegram-channel">
       <span class="ti"><svg class="f"><use href="#tg"/></svg></span>
-      <span><b>Telegram HelpLine <svg class="vb" viewBox="0 0 24 24"><path fill="#2979ff" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.67-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.34 2.19c-1.39-.46-2.9-.2-3.91.81s-1.27 2.52-.81 3.91C2.63 9.33 1.75 10.57 1.75 12s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.27 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.67-.88 3.34-2.19c1.39.46 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"/><polygon fill="#fff" points="9.65 16.4 5.8 12.55 7.2 11.15 9.65 13.6 16.8 6.45 18.2 7.85"/></svg></b><p>সকাল ৯টা থেকে রাত ১০টা</p></span>
+      <span><b>Telegram HelpLine <svg class="vb" viewBox="0 0 24 24"><path fill="#2979ff" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.67-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.34 2.19c-1.39-.46-2.9-.2-3.91.81s-1.27 2.52-.81 3.91C2.63 9.33 1.75 10.57 1.75 12s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.27 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.67-.88 3.34-2.19c1.39.46 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"/><polygon fill="#fff" points="9.65 16.4 5.8 12.55 7.2 11.15 9.65 13.6 16.8 6.45 18.2 7.85"/></svg></b><p>সকাল ৮টা থেকে রাত ১২টা</p></span>
     </a>
   </section>
 </main>
@@ -1411,15 +1278,15 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
     <div class="pv-head"><span class="n">1</span><h2>Select Recharge</h2></div>
     <div class="pv-body">
       <div class="pk-grid" id="inPkGrid">
-        <button type="button" class="pk" data-name="50 Diamond (Indo)" data-price="65"><span>50 Diamond (Indo)</span><b>BDT 77</b></button>
-        <button type="button" class="pk" data-name="70 Diamond (Indo)" data-price="100"><span>70 Diamond (Indo)</span><b>BDT 100</b></button>
-        <button type="button" class="pk" data-name="100 Diamond (Indo)" data-price="137"><span>100 Diamond (Indo)</span><b>BDT 137</b></button>
-        <button type="button" class="pk" data-name="145 Diamond (Indo)" data-price="188"><span>145 Diamond (Indo)</span><b>BDT 188</b></button>
-        <button type="button" class="pk" data-name="355 Diamond (Indo)" data-price="455"><span>355 Diamond (Indo)</span><b>BDT 455</b></button>
-        <button type="button" class="pk" data-name="720 Diamond (Indo)" data-price="900"><span>720 Diamond (Indo)</span><b>BDT 900</b></button>
-        <button type="button" class="pk" data-name="7290Diamond (Indo)" data-price="8850"><span>7290Diamond (Indo)</span><b>BDT 8850</b></button>
-        <button type="button" class="pk" data-name="Weekly (Indo)" data-price="265"><span>Weekly (Indo)</span><b>BDT 265</b></button>
-        <button type="button" class="pk" data-name="Monthly (Indo)" data-price="850"><span>Monthly (Indo)</span><b>BDT 859</b></button>
+        <button type="button" class="pk" data-name="50 Diamond (Indo)" data-price="65"><span>50 Diamond (Indo)</span><b>BDT 65</b></button>
+        <button type="button" class="pk" data-name="70 Diamond (Indo)" data-price="90"><span>70 Diamond (Indo)</span><b>BDT 90</b></button>
+        <button type="button" class="pk" data-name="100 Diamond (Indo)" data-price="130"><span>100 Diamond (Indo)</span><b>BDT 130</b></button>
+        <button type="button" class="pk" data-name="140 Diamond (Indo)" data-price="180"><span>140 Diamond (Indo)</span><b>BDT 180</b></button>
+        <button type="button" class="pk" data-name="355 Diamond (Indo)" data-price="445"><span>355 Diamond (Indo)</span><b>BDT 445</b></button>
+        <button type="button" class="pk" data-name="720 Diamond (Indo)" data-price="890"><span>720 Diamond (Indo)</span><b>BDT 890</b></button>
+        <button type="button" class="pk" data-name="7290Diamond (Indo)" data-price="8800"><span>7290Diamond (Indo)</span><b>BDT 8800</b></button>
+        <button type="button" class="pk" data-name="Weekly (Indo)" data-price="255"><span>Weekly (Indo)</span><b>BDT 255</b></button>
+        <button type="button" class="pk" data-name="Monthly (Indo)" data-price="800"><span>Monthly (Indo)</span><b>BDT 800</b></button>
       </div>
       <a class="how" id="inHow" href="#"><svg class="i"><use href="#ext"/></svg><span>কিভাবে অর্ডার করবেন?</span><svg class="i ar"><use href="#arr"/></svg></a>
     </div>
@@ -1455,8 +1322,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
         <button type="button" class="rf" id="inRf" aria-label="Refresh"><svg class="i"><use href="#refresh"/></svg></button>
       </div>
       <p class="hint need"><svg class="i"><use href="#info"/></svg><span>প্রোডাক্ট কিনতে আপনার প্রয়োজন <b id="inNeed">0</b> ৳ ।</span></p>
-      <p class="hint warnx" id="inLoginWarn"><svg class="i"><use href="#info"/></svg><span>Please Login To Purchase</span></p>
-      <a class="btn login" id="inBuy" href="#">Login</a>
+      <a class="btn login" id="inBuy" href="#">PAYMENT</a>
     </div>
   </section>
 
@@ -1536,7 +1402,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
     <h2>Contact Us</h2>
     <a class="pv-help" href="#" data-link="telegram-channel">
       <span class="ti"><svg class="f"><use href="#tg"/></svg></span>
-      <span><b>Telegram HelpLine</b><p>সকাল ৯টা থেকে রাত ১০টা</p></span>
+      <span><b>Telegram HelpLine</b><p>সকাল ৮টা থেকে রাত ১২টা</p></span>
     </a>
   </section>
 </main>
@@ -1547,7 +1413,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
     <div class="ct-hi"><svg class="i"><use href="#head"/></svg></div>
     <h1>Contact Us</h1>
     <p>যেকোনো সমস্যা বা প্রশ্নে আমাদের সাথে যোগাযোগ করুন।<br>আমরা সবসময় আপনার পাশে আছি।</p>
-    <span class="ct-live"><i></i>সকাল ৯টা থেকে রাত ১০টা সাপোর্ট চালু</span>
+    <span class="ct-live"><i></i>সকাল ৮টা থেকে রাত ১২টা সাপোর্ট চালু</span>
   </section>
 
   <div class="ct-sec">আমাদের সাথে যুক্ত হোন</div>
@@ -1570,95 +1436,6 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
   </div>
 
   <div class="ct-note"><svg class="i"><use href="#info"/></svg><div>অর্ডার-সংক্রান্ত সমস্যায় অর্ডারের স্ক্রিনশট ও পেমেন্টের ট্রানজেকশন আইডি সহ মেসেজ দিন।</div></div>
-</main>
-
-<!-- ADD MONEY PAGE -->
-<main class="wrap" id="amView" hidden>
-  <section class="am-card">
-    <div class="am-row"><span class="am-chip"></span><span class="am-tag"><svg class="i"><use href="#bolt"/></svg>Instant &amp; Secure</span></div>
-    <div class="am-lb">Wallet Balance</div>
-    <div class="am-bal"><span id="amBal">0</span><small>৳</small></div>
-    <div class="am-ow"><span data-site-name>Nickname</span> Wallet</div>
-  </section>
-
-  <section class="am-box">
-    <div class="am-h"><span class="ic"><svg class="i"><use href="#wal"/></svg></span><span><b>Add Money</b><small>কত টাকা যোগ করতে চান লিখুন</small></span></div>
-    <div class="am-in"><span class="tk">৳</span><input id="amInp" type="text" inputmode="numeric" autocomplete="off" placeholder="Enter amount" maxlength="6"></div>
-    <div class="am-qk" id="amQk">
-      <button type="button" data-v="100">৳ 100</button><button type="button" data-v="200">৳ 200</button><button type="button" data-v="300">৳ 300</button>
-      <button type="button" data-v="500">৳ 500</button><button type="button" data-v="1000">৳ 1000</button><button type="button" data-v="2000">৳ 2000</button>
-    </div>
-    <div class="am-ok"><svg class="i"><use href="#chk"/></svg>টাকা সরাসরি আপনার ওয়ালেটে যোগ হবে</div>
-    <div class="am-lg" id="amLg"><svg class="i"><use href="#user"/></svg>টাকা যোগ করতে আগে লগইন করুন</div>
-    <button class="am-go" type="button" id="amGo"><svg class="i"><use href="#shield"/></svg><span id="amGoTx">Add Money Securely</span><svg class="i"><use href="#arr"/></svg></button>
-  </section>
-
-  <section class="am-att">
-    <div class="t"><i><svg class="i"><use href="#warn"/></svg></i><b>Attention</b></div>
-    <p>বিকাশ, নগদ কিংবা QR কোডে টাকা পাঠানোর আগে অবশ্যই নম্বরটি ভালোভাবে যাচাই করে নিন। কারণ প্রতি ঘণ্টায় নম্বর পরিবর্তন হয়।</p>
-  </section>
-
-  <section class="am-st">
-    <div><i><svg class="i"><use href="#bolt"/></svg></i><b>Instant</b><small>Quick balance update</small></div>
-    <div><i><svg class="i"><use href="#shield"/></svg></i><b>Secure</b><small>Protected payment</small></div>
-    <div><i><svg class="i"><use href="#head"/></svg></i><b>Support</b><small>Help when needed</small></div>
-  </section>
-  <div class="am-sf"><i><svg class="i"><use href="#chk"/></svg></i><span><b>100% Safe &amp; Secure</b><small>Your payment is encrypted and handled through trusted payment partners.</small></span></div>
-  <a class="am-tut" href="#" data-link="youtube-channel"><i><svg class="f"><use href="#yt"/></svg></i><span><b>কিভাবে টাকা অ্যাড করবেন?</b><small>ভিডিও টিউটোরিয়াল দেখুন</small></span><svg class="i go"><use href="#arr"/></svg></a>
-</main>
-
-<!-- LOGIN PAGE -->
-<main class="wrap" id="lgView" hidden>
-  <section class="lg-hero">
-    <span class="lg-orb o1"></span><span class="lg-orb o2"></span>
-    <span class="lg-eye"><i></i>Secure Account Access</span>
-    <h1>Welcome<span>Back</span></h1>
-    <p>Fast, secure and simple access to your <span data-site-name style="display:inline;background:none;-webkit-text-fill-color:#fff;color:#fff;animation:none;font-weight:800">Nickname</span> account.</p>
-    <div class="lg-chips">
-      <span><svg class="i"><use href="#shield"/></svg>100% Safe</span>
-      <span><svg class="i"><use href="#bolt"/></svg>Instant</span>
-    </div>
-    <div class="lg-emb">
-      <i class="r"></i><i class="r r2"></i>
-      <div class="core"><svg class="i"><use href="#shield"/></svg></div>
-      <span class="dot d1"><svg class="i"><use href="#user"/></svg></span>
-      <span class="dot d2"><svg class="i"><use href="#chk"/></svg></span>
-    </div>
-  </section>
-
-  <section class="lg-card">
-    <div class="lg-top">
-      <span class="ic"><svg class="i"><use href="#shield"/></svg></span>
-      <span><b>Sign in to continue</b><small>Access your account securely</small></span>
-    </div>
-    <button class="lg-g" type="button" id="lgGoogle">
-      <span class="gi"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.5l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.100-13.500-9.800l-7.9 6.100C6.500 42.600 14.600 48 24 48z"/></svg></span>
-      <span class="tx"><b>Continue with Google</b><small>Quick and secure sign in</small></span>
-      <span class="go"><svg class="i"><use href="#arr"/></svg></span>
-    </button>
-    <div class="lg-ft">
-      <div class="f"><i><svg class="i"><use href="#bolt"/></svg></i><b>Fast</b><small>Instant access</small></div>
-      <div class="f"><i><svg class="i"><use href="#chk"/></svg></i><b>Secure</b><small>Safe login</small></div>
-      <div class="f"><i><svg class="i"><use href="#shield"/></svg></i><b>Trusted</b><small>Easy &amp; reliable</small></div>
-    </div>
-    <div class="lg-safe">
-      <span class="ck"><svg class="i"><use href="#chk"/></svg></span>
-      <span><b>Your data is safe</b><small>Secure authentication protects your account.</small></span>
-    </div>
-  </section>
-  <p class="lg-foot">Secure login · Stay connected with <span data-site-name>Nickname</span></p>
-
-  <section class="lg-info">
-    <h3>Games TopUp</h3>
-    <div class="sub">Fast, Safe &amp; Reliable Game Top-Up</div>
-    <div class="lg-nt"><b>নোটিশ:</b><br>যেকোনো অর্ডার-সংক্রান্ত সমস্যার জন্য Telegram-এ অর্ডারের স্ক্রিনশট এবং পেমেন্টের ট্রানজেকশন আইডি লিখে মেসেজ দিন।<br><b>বিশেষ সতর্কতা:</b> ১৮ বছরের নিচে অভিভাবকের অনুমতি ছাড়া অর্ডার করা সম্পূর্ণ নিষিদ্ধ।</div>
-    <a class="lg-tg" href="#" data-link="telegram-channel"><svg class="i"><use href="#tg"/></svg>Telegram</a>
-    <h2>Contact Us</h2>
-    <a class="lg-help" href="#" data-link="telegram-channel">
-      <span class="ti"><svg class="f"><use href="#tg"/></svg></span>
-      <span><b>Telegram HelpLine <svg class="vb" viewBox="0 0 24 24"><use href="#ok"/></svg></b><p>সকাল ৯টা থেকে রাত১০টা</p></span>
-    </a>
-  </section>
 </main>
 
 <!-- MY TRANSACTION PAGE -->
@@ -1725,7 +1502,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
     <h2>Contact Us</h2>
     <a class="help" href="#" data-link="telegram-channel">
       <span class="ti"><svg class="f"><use href="#tg"/></svg></span>
-      <span><b>Telegram HelpLine <svg class="v-badge" viewBox="0 0 24 24"><path fill="#0088cc" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.67-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.34 2.19c-1.39-.46-2.9-.2-3.91.81s-1.27 2.52-.81 3.91C2.63 9.33 1.75 10.57 1.75 12s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.27 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.67-.88 3.34-2.19c1.39.46 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"/><polygon fill="#ffffff" points="9.65 16.4 5.8 12.55 7.2 11.15 9.65 13.6 16.8 6.45 18.2 7.85"/></svg></b><p><svg class="i"><use href="#clock"/></svg>সকাল ৯টা থেকে রাত ১০টা</p></span>
+      <span><b>Telegram HelpLine <svg class="v-badge" viewBox="0 0 24 24"><path fill="#0088cc" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.67-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.34 2.19c-1.39-.46-2.9-.2-3.91.81s-1.27 2.52-.81 3.91C2.63 9.33 1.75 10.57 1.75 12s.88 2.67 2.19 3.34c-.46 1.39-.2 2.9.81 3.91s2.52 1.27 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.67-.88 3.34-2.19c1.39.46 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"/><polygon fill="#ffffff" points="9.65 16.4 5.8 12.55 7.2 11.15 9.65 13.6 16.8 6.45 18.2 7.85"/></svg></b><p><svg class="i"><use href="#clock"/></svg>সকাল ৮টা থেকে রাত ১২টা</p></span>
       <span class="go"><svg class="i"><use href="#arr"/></svg></span>
     </a>
     <section class="dl">
@@ -1736,7 +1513,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
         <span><small>GET IT ON</small><b>Google Play</b></span>
       </a>
     </section>
-    <p class="copy">© <span data-site-name>Nickname</span>. All rights reserved.</p>
+    <p class="copy">© <span data-site-name>AURA FFX TRX</span>. All rights reserved.</p>
   </div>
 </footer>
 
@@ -1796,7 +1573,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
 // ==========================================
 function syncAccountLinks() {
   var siteName = (typeof website_name !== 'undefined' ? website_name : '').trim();
-  if (!siteName) siteName = 'Nickname';
+  if (!siteName) siteName = 'AURA FFX TRX';
 
   // 1. Dynamic website name in document title and branding
   document.title = siteName;
@@ -2226,7 +2003,7 @@ setInterval(fetchFreshAccountConfig, 15000);
     email: '',                // যেমন: 'eacin69x@gmail.com'
     avatar: ''                // প্রোফাইল ছবির লিংক (ফাঁকা থাকলে ডিফল্ট আইকন)
   };
-  var LOGIN_URL = '#login';
+  var LOGIN_URL = '#';
   var LOGOUT_URL = '#';
 
   var panel = document.getElementById('accPanel');
@@ -2285,7 +2062,7 @@ setInterval(fetchFreshAccountConfig, 15000);
   if (navAcc) navAcc.addEventListener('click', function(e){ e.preventDefault(); openAcc(); });
 
   // মেনু আইটেমে ক্লিক: এখানে নিজের পেজের লিংক বসান
-  var PAGES = { account:'#', orders:'#', codes:'#', transaction:'#', addmoney:'#add-money' };
+  var PAGES = { account:'#', orders:'#', codes:'#', transaction:'#', addmoney:'#' };
   document.querySelectorAll('.acc-it[data-go]').forEach(function(a){
     a.addEventListener('click', function(e){
       var go = a.getAttribute('data-go');
@@ -2309,18 +2086,16 @@ setInterval(fetchFreshAccountConfig, 15000);
 (function(){
   // লগইন সিস্টেম যুক্ত করলে এটা true করে দিন
   var isLoggedIn=false;
-  var LOGIN_URL='#login';
+  var LOGIN_URL='#';
 
   var home=document.getElementById('homeView'), ff=document.getElementById('ffView'), foot=document.getElementById('siteFooter');
   var sel={name:'',price:0,pay:'Wallet Pay'};
   var toastEl=document.getElementById('toast'), tt;
   function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){toastEl.classList.remove('show')},2400)}
   function route(){
-    var onFF=location.hash==='#ff-likes', onUid=location.hash==='#uid-topup', onWm=location.hash==='#weekly-monthly', onWl=location.hash==='#weekly-lite', onLu=location.hash==='#level-up-pass', onIn=location.hash==='#indonesia-server', onOr=location.hash==='#my-orders', onCd=location.hash==='#my-codes', onAc=location.hash==='#account', onTr=location.hash==='#my-transaction', onCt=location.hash==='#contact-us', onUc=location.hash==='#uid-checker', onLg=location.hash==='#login', onAm=location.hash==='#add-money';
-    home.hidden=onFF||onUid||onWm||onWl||onLu||onIn||onOr||onCd||onAc||onTr||onCt||onUc||onLg||onAm; foot.hidden=onFF||onUid||onWm||onWl||onLu||onIn||onOr||onCd||onAc||onTr||onCt||onUc||onLg||onAm;
+    var onFF=location.hash==='#ff-likes', onUid=location.hash==='#uid-topup', onWm=location.hash==='#weekly-monthly', onWl=location.hash==='#weekly-lite', onLu=location.hash==='#level-up-pass', onIn=location.hash==='#indonesia-server', onOr=location.hash==='#my-orders', onCd=location.hash==='#my-codes', onAc=location.hash==='#account', onTr=location.hash==='#my-transaction', onCt=location.hash==='#contact-us', onUc=location.hash==='#uid-checker';
+    home.hidden=onFF||onUid||onWm||onWl||onLu||onIn||onOr||onCd||onAc||onTr||onCt||onUc; foot.hidden=onFF||onUid||onWm||onWl||onLu||onIn||onOr||onCd||onAc||onTr||onCt||onUc;
     var tv=document.getElementById('trView'); if(tv) tv.hidden=!onTr;
-    var lgv=document.getElementById('lgView'); if(lgv) lgv.hidden=!onLg;
-    var amv=document.getElementById('amView'); if(amv) amv.hidden=!onAm;
     var ctv=document.getElementById('ctView'); if(ctv) ctv.hidden=!onCt;
     var ucv=document.getElementById('ucView'); if(ucv) ucv.hidden=!onUc;
     var av=document.getElementById('acView'); if(av) av.hidden=!onAc;
@@ -2385,7 +2160,7 @@ setInterval(fetchFreshAccountConfig, 15000);
 (function(){
   // লগইন সিস্টেম যুক্ত করলে এটা true করে দিন
   var isLoggedIn=false;
-  var LOGIN_URL='#login';
+  var LOGIN_URL='#';
 
   var BALANCE=0;          // ইউজারের ওয়ালেট ব্যালেন্স (ব্যাকএন্ড থেকে বসান)
   var HOWTO_URL='#';      // "কিভাবে অর্ডার করবেন?" ভিডিও/গাইডের লিংক
@@ -2468,7 +2243,7 @@ setInterval(fetchFreshAccountConfig, 15000);
 (function(){
   // লগইন সিস্টেম যুক্ত করলে এটা true করে দিন
   var isLoggedIn=false;
-  var LOGIN_URL='#login';
+  var LOGIN_URL='#';
 
   var BALANCE=0;          // ইউজারের ওয়ালেট ব্যালেন্স (ব্যাকএন্ড থেকে বসান)
   var HOWTO_URL='#';      // "কিভাবে অর্ডার করবেন?" ভিডিও/গাইডের লিংক
@@ -2551,7 +2326,7 @@ setInterval(fetchFreshAccountConfig, 15000);
 (function(){
   // লগইন সিস্টেম যুক্ত করলে এটা true করে দিন
   var isLoggedIn=false;
-  var LOGIN_URL='#login';
+  var LOGIN_URL='#';
 
   var BALANCE=0;          // ইউজারের ওয়ালেট ব্যালেন্স (ব্যাকএন্ড থেকে বসান)
   var HOWTO_URL='#';      // "কিভাবে অর্ডার করবেন?" ভিডিও/গাইডের লিংক
@@ -2634,7 +2409,7 @@ setInterval(fetchFreshAccountConfig, 15000);
 (function(){
   // লগইন সিস্টেম যুক্ত করলে এটা true করে দিন
   var isLoggedIn=false;
-  var LOGIN_URL='#login';
+  var LOGIN_URL='#';
 
   var BALANCE=0;          // ইউজারের ওয়ালেট ব্যালেন্স (ব্যাকএন্ড থেকে বসান)
   var HOWTO_URL='#';      // "কিভাবে অর্ডার করবেন?" ভিডিও/গাইডের লিংক
@@ -2717,7 +2492,7 @@ setInterval(fetchFreshAccountConfig, 15000);
 (function(){
   // লগইন সিস্টেম যুক্ত করলে এটা true করে দিন
   var isLoggedIn=false;
-  var LOGIN_URL='#login';
+  var LOGIN_URL='#';
 
   var BALANCE=0;          // ইউজারের ওয়ালেট ব্যালেন্স (ব্যাকএন্ড থেকে বসান)
   var HOWTO_URL='#';      // "কিভাবে অর্ডার করবেন?" ভিডিও/গাইডের লিংক
@@ -2814,7 +2589,9 @@ setInterval(fetchFreshAccountConfig, 15000);
     ok:'<svg class="i"><use href="#chk"/></svg>'
   };
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function dt(v){ // "24-09-2026 05:55:50 PM" অথবা আলাদা date/time
+  function dt(v){
+    var d=new Date(v);
+    if(!isNaN(d.getTime())) return {d:d.toLocaleDateString('en-GB'),t:d.toLocaleTimeString('en-GB')};
     var t=esc(v||'').split(' ');
     return {d:t[0]||'',t:t.slice(1).join(' ')};
   }
@@ -2918,7 +2695,7 @@ setInterval(fetchFreshAccountConfig, 15000);
 (function(){
   var panel=document.getElementById('accPanel');
   var navLinks=[].slice.call(document.querySelectorAll('nav.nav a'));
-  var ADD_MONEY_URL='#add-money'; // "Add Money" বাটনের পেজের লিংক এখানে বসান
+  var ADD_MONEY_URL='#'; // "Add Money" বাটনের পেজের লিংক এখানে বসান
   function $(id){return document.getElementById(id)}
   function toast(m){var t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(function(){t.classList.remove('show')},2200);}
 
@@ -2966,7 +2743,7 @@ setInterval(fetchFreshAccountConfig, 15000);
 
   // নিচের নেভের হাইলাইট: পেজ অনুযায়ী ঠিক রাখা
   function applyNav(){
-    var map={'#my-orders':1,'#my-codes':3,'#account':4,'#my-transaction':-1,'#contact-us':-1,'#login':-1,'#add-money':2};
+    var map={'#my-orders':1,'#my-codes':3,'#account':4,'#my-transaction':-1,'#contact-us':-1};
     var idx = panel.classList.contains('show') ? 4 : (map[location.hash]!=null ? map[location.hash] : 0);
     [0,1,3,4].forEach(function(k){ if(navLinks[k]) navLinks[k].classList.toggle('on',k===idx); });
   }
@@ -3272,73 +3049,426 @@ setInterval(fetchFreshAccountConfig, 15000);
   sync();
 })();
 </script>
+
+<style>
+#trxModal{position:fixed;inset:0;z-index:9999;background:rgba(12,12,20,.58);display:none;align-items:flex-end;justify-content:center;padding:12px}
+#trxModal.show{display:flex}
+#trxModal .trx-sheet{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#fff7ff;border-radius:22px 22px 16px 16px;padding:18px 16px 24px;box-shadow:0 20px 60px #0004}
+#trxModal h2{text-align:center;color:#f00065;font-size:20px;margin:2px 0 14px}
+#trxModal .trx-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+#trxModal .trx-method{border:1px solid #e8dce8;background:#fff;border-radius:12px;padding:12px 4px;font-weight:700;color:#555;cursor:pointer}
+#trxModal .trx-method.on{border:2px solid #7200d7;background:#f5eaff;color:#5b00b5}
+#trxModal .trx-panel{background:#f00065;color:#fff;border-radius:13px;padding:15px;margin:10px 0 14px;line-height:1.7;font-size:14px}
+#trxModal .trx-panel b{color:#ffe36b}
+#trxModal .trx-number{display:flex;align-items:center;gap:8px;margin:9px 0}
+#trxModal .trx-number strong{font-size:18px;color:#ffe36b;overflow-wrap:anywhere}
+#trxModal .trx-number button{border:0;border-radius:8px;padding:7px 10px;background:#fff;color:#333;font-weight:700}
+#trxModal label{display:block;font-size:13px;font-weight:700;color:#343044;margin:12px 0 5px}
+#trxModal input{width:100%;height:46px;border:1px solid #d8cbd9;border-radius:10px;background:#fff;padding:0 12px;font:inherit;outline:none}
+#trxModal input:focus{border-color:#f00065;box-shadow:0 0 0 3px #f000651a}
+#trxModal .trx-submit{width:100%;height:48px;border:0;border-radius:10px;background:#f00065;color:#fff;font-weight:800;font-size:17px;margin-top:14px}
+#trxModal .trx-close{display:block;margin:10px auto 0;border:0;background:none;color:#666;padding:8px;font-weight:700}
+#trxModal .trx-small{font-size:12px;color:#665c6b;line-height:1.5}
+</style>
+
+<style>
+#auraAuth{position:fixed;inset:0;z-index:10050;background:rgba(7,15,35,.68);display:none;align-items:center;justify-content:center;padding:16px}
+#auraAuth.show{display:flex}
+#auraAuth .aa-card{width:100%;max-width:410px;background:#fff;border:1px solid #dbe5f5;border-radius:22px;padding:24px 20px;box-shadow:0 24px 70px #0004;max-height:92vh;overflow:auto}
+#auraAuth h2{text-align:center;font-size:22px;color:#172554;margin:2px 0 6px}
+#auraAuth .aa-sub{text-align:center;color:#64748b;font-size:13px;margin-bottom:18px}
+#auraAuth label{display:block;font-size:13px;font-weight:700;color:#334155;margin:12px 0 6px}
+#auraAuth input{width:100%;height:47px;border:1.5px solid #dbe3f0;border-radius:12px;padding:0 13px;font:inherit;outline:none}
+#auraAuth input:focus{border-color:#2563eb;box-shadow:0 0 0 3px #2563eb18}
+#auraAuth .aa-primary{width:100%;height:47px;margin-top:16px;border:0;border-radius:12px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;font-weight:800}
+#auraAuth .aa-switch{width:100%;border:0;background:none;color:#1d4ed8;font-weight:700;padding:14px 6px 2px}
+#auraAuth .aa-close{float:right;border:0;background:#f1f5f9;width:32px;height:32px;border-radius:50%;font-size:20px;color:#475569}
+#auraAuth .aa-error{min-height:18px;margin-top:9px;color:#dc2626;font-size:12.5px;text-align:center}
+#auraAuth .aa-or{display:flex;align-items:center;gap:10px;color:#94a3b8;font-size:12px;margin:16px 0}
+#auraAuth .aa-or:before,#auraAuth .aa-or:after{content:"";height:1px;background:#e2e8f0;flex:1}
+#auraGoogle{display:flex;justify-content:center;min-height:42px}
+#auraAuth .aa-google-note{font-size:11px;color:#94a3b8;text-align:center;margin-top:5px}
+</style>
+<div id="auraAuth" aria-hidden="true">
+ <div class="aa-card" role="dialog" aria-modal="true" aria-labelledby="aaTitle">
+  <button class="aa-close" type="button" id="aaClose" aria-label="Close">×</button>
+  <h2 id="aaTitle">AURA FFX TRX</h2>
+  <p class="aa-sub" id="aaSub">আপনার অ্যাকাউন্টে Login করুন</p>
+  <form id="aaForm">
+   <div id="aaNameWrap" hidden>
+    <label for="aaName">আপনার নাম</label><input id="aaName" type="text" maxlength="80" autocomplete="name" placeholder="আপনার নাম">
+   </div>
+   <label for="aaEmail">Email Address</label>
+   <input id="aaEmail" type="email" required maxlength="254" autocomplete="email" placeholder="name@example.com">
+   <label for="aaPassword">Password</label>
+   <input id="aaPassword" type="password" required minlength="8" maxlength="128" autocomplete="current-password" placeholder="কমপক্ষে ৮ অক্ষর">
+   <div class="aa-error" id="aaError" role="alert"></div>
+   <button class="aa-primary" id="aaSubmit" type="submit">Login</button>
+  </form>
+  <button class="aa-switch" type="button" id="aaSwitch">নতুন অ্যাকাউন্ট খুলুন · Register</button>
+  <div class="aa-or">অথবা</div>
+  <div id="auraGoogle"></div>
+  <p class="aa-google-note" id="aaGoogleNote"></p>
+ </div>
+</div>
 <script>
-// ==========================================
-// 16. LOGIN PAGE
-// ==========================================
 (function(){
-  // Google লগইন সিস্টেম যুক্ত করলে এখানে আপনার লিংক বসান (যেমন: '/auth/google')
-  var GOOGLE_LOGIN_URL = '#';
-  var panel=document.getElementById('accPanel');
-  function sync(){
-    if(location.hash==='#login'){
-      panel.classList.remove('show'); panel.setAttribute('aria-hidden','true'); document.body.style.overflow='';
-      if(typeof window.syncAccountLinks==='function') window.syncAccountLinks();
-      setTimeout(function(){ [].slice.call(document.querySelectorAll('nav.nav a')).forEach(function(n){ n.classList.remove('on'); }); },0);
-    }
+ 'use strict';
+ var modal=document.getElementById('auraAuth'), form=document.getElementById('aaForm');
+ var mode='login', user=null, afterLogin=null, googleReady=false;
+ function $(id){return document.getElementById(id);}
+ function toast(msg){
+  var t=$('toast'); if(t){t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2600);}
+ }
+ function api(url,body){
+  return fetch(url,{method:body?'POST':'GET',credentials:'same-origin',
+   headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined})
+   .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Request failed');return j;});});
+ }
+ function profile(u){
+  user=u||null;
+  if(window.setProfile)window.setProfile(user?{loggedIn:true,name:user.name,email:user.email,verified:!!user.verified,balance:Number(user.balance||0),supportPin:user.supportPin||'',avatar:user.avatar||'',orders:0,codes:0}:{});
+  var n=$('accName'),m=$('accMail'),lo=$('accLo');
+  if(n)n.textContent=user?'Hi, '+(user.name||'User'):'Hi, Guest';
+  if(m)m.textContent=user?user.email:'লগইন করে অর্ডার করুন';
+  if(lo){lo.querySelector('span').textContent=user?'Logout':'Login';lo.querySelector('use').setAttribute('href',user?'#a-power':'#a-in');}
+  var tx=$('acLoTx');if(tx)tx.textContent=user?'Logout':'Login';
+ }
+ function open(callback){
+  afterLogin=typeof callback==='function'?callback:null;
+  modal.classList.add('show');modal.setAttribute('aria-hidden','false');
+  $('aaError').textContent='';
+  setTimeout(function(){$('aaEmail').focus();},80);
+ }
+ function close(){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');}
+ function setMode(next){
+  mode=next;
+  $('aaTitle').textContent=mode==='register'?'Create Account':'Welcome Back';
+  $('aaSub').textContent=mode==='register'?'নতুন অ্যাকাউন্ট তৈরি করুন':'আপনার অ্যাকাউন্টে Login করুন';
+  $('aaNameWrap').hidden=mode!=='register';
+  $('aaPassword').autocomplete=mode==='register'?'new-password':'current-password';
+  $('aaSubmit').textContent=mode==='register'?'Register':'Login';
+  $('aaSwitch').textContent=mode==='register'?'আগে অ্যাকাউন্ট আছে? Login করুন':'নতুন অ্যাকাউন্ট খুলুন · Register';
+  $('aaError').textContent='';
+ }
+ function done(u){
+  profile(u);close();toast('সফলভাবে Login হয়েছে');
+  window.dispatchEvent(new Event('aura-auth-ready'));
+  if(afterLogin){var cb=afterLogin;afterLogin=null;cb();}
+ }
+ form.addEventListener('submit',function(e){
+  e.preventDefault();
+  var body={email:$('aaEmail').value.trim(),password:$('aaPassword').value};
+  if(mode==='register')body.name=$('aaName').value.trim();
+  $('aaSubmit').disabled=true;$('aaSubmit').textContent='অপেক্ষা করুন...';$('aaError').textContent='';
+  api(mode==='register'?'/api/auth/register':'/api/auth/login',body)
+   .then(function(r){done(r.user);})
+   .catch(function(err){$('aaError').textContent=err.message;})
+   .finally(function(){$('aaSubmit').disabled=false;$('aaSubmit').textContent=mode==='register'?'Register':'Login';});
+ });
+ $('aaSwitch').onclick=function(){setMode(mode==='login'?'register':'login');};
+ $('aaClose').onclick=close;
+ modal.addEventListener('click',function(e){if(e.target===modal)close();});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+ function googleCredential(response){
+  api('/api/auth/google',{credential:response.credential})
+   .then(function(r){done(r.user);})
+   .catch(function(err){$('aaError').textContent=err.message;});
+ }
+ function initGoogle(clientId){
+  if(!clientId){$('aaGoogleNote').textContent='Google Login চালু করতে সাইটের মালিককে Google OAuth Client ID সেট করতে হবে।';return;}
+  function start(){
+   if(!window.google||!google.accounts||!google.accounts.id)return;
+   google.accounts.id.initialize({client_id:clientId,callback:googleCredential});
+   google.accounts.id.renderButton($('auraGoogle'),{theme:'outline',size:'large',shape:'pill',text:'continue_with',width:300});
+   googleReady=true;
   }
-  document.getElementById('lgGoogle').onclick=function(){
-    if(GOOGLE_LOGIN_URL && GOOGLE_LOGIN_URL!=='#') location.href=GOOGLE_LOGIN_URL;
-    else { var t=document.getElementById('toast'); t.textContent='Google লগইন এখনও যুক্ত করা হয়নি'; t.classList.add('show'); setTimeout(function(){t.classList.remove('show')},2400); }
-  };
-  window.addEventListener('hashchange',sync); sync();
+  if(window.google&&google.accounts){start();return;}
+  var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.defer=true;s.onload=start;
+  s.onerror=function(){$('aaGoogleNote').textContent='Google Login লোড হয়নি। পরে চেষ্টা করুন।';};
+  document.head.appendChild(s);
+ }
+ window.AuraAuth={open:open,close:close,isLoggedIn:function(){return !!user;},getUser:function(){return user;},requireLogin:function(cb){if(user)return true;open(cb);return false;}};
+ api('/api/auth/config').then(function(c){initGoogle(c.googleClientId||'');}).catch(function(){initGoogle('');});
+ api('/api/auth/me').then(function(r){
+  profile(r.user);
+ }).catch(function(){profile(null);});
+ // Existing menu login/logout buttons now use the customer account session.
+ var menuLogin=$('accLo'), profileLogout=$('acLogout');
+ function logout(){
+  api('/api/auth/logout',{}).then(function(){profile(null);toast('Logout হয়েছে');})
+   .catch(function(err){toast(err.message);});
+ }
+ if(menuLogin)menuLogin.onclick=function(){if(user){logout();}else{setMode('login');open();}};
+ if(profileLogout)profileLogout.onclick=function(){if(user)logout();else{setMode('login');open();}};
+ // If customer visits orders without signing in, ask them to login first.
+ window.addEventListener('hashchange',function(){
+  if(location.hash==='#my-orders'&&!user){open(function(){loadOrdersAfterAuth();});}
+ });
+ function loadOrdersAfterAuth(){if(location.hash==='#my-orders')window.dispatchEvent(new Event('aura-auth-ready'));}
+ window.addEventListener('aura-auth-ready',function(){});
 })();
 </script>
+
+
+<style>
+#auraAuth{position:fixed;inset:0;z-index:10050;background:rgba(7,15,35,.68);display:none;align-items:center;justify-content:center;padding:16px}
+#auraAuth.show{display:flex}
+#auraAuth .aa-card{width:100%;max-width:410px;background:#fff;border:1px solid #dbe5f5;border-radius:22px;padding:24px 20px;box-shadow:0 24px 70px #0004;max-height:92vh;overflow:auto}
+#auraAuth h2{text-align:center;font-size:22px;color:#172554;margin:2px 0 6px}
+#auraAuth .aa-sub{text-align:center;color:#64748b;font-size:13px;margin-bottom:18px}
+#auraAuth label{display:block;font-size:13px;font-weight:700;color:#334155;margin:12px 0 6px}
+#auraAuth input{width:100%;height:47px;border:1.5px solid #dbe3f0;border-radius:12px;padding:0 13px;font:inherit;outline:none}
+#auraAuth input:focus{border-color:#2563eb;box-shadow:0 0 0 3px #2563eb18}
+#auraAuth .aa-primary{width:100%;height:47px;margin-top:16px;border:0;border-radius:12px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;font-weight:800}
+#auraAuth .aa-switch{width:100%;border:0;background:none;color:#1d4ed8;font-weight:700;padding:14px 6px 2px}
+#auraAuth .aa-close{float:right;border:0;background:#f1f5f9;width:32px;height:32px;border-radius:50%;font-size:20px;color:#475569}
+#auraAuth .aa-error{min-height:18px;margin-top:9px;color:#dc2626;font-size:12.5px;text-align:center}
+#auraAuth .aa-or{display:flex;align-items:center;gap:10px;color:#94a3b8;font-size:12px;margin:16px 0}
+#auraAuth .aa-or:before,#auraAuth .aa-or:after{content:"";height:1px;background:#e2e8f0;flex:1}
+#auraGoogle{display:flex;justify-content:center;min-height:42px}
+#auraAuth .aa-google-note{font-size:11px;color:#94a3b8;text-align:center;margin-top:5px}
+</style>
+<div id="auraAuth" aria-hidden="true">
+ <div class="aa-card" role="dialog" aria-modal="true" aria-labelledby="aaTitle">
+  <button class="aa-close" type="button" id="aaClose" aria-label="Close">×</button>
+  <h2 id="aaTitle">AURA FFX TRX</h2>
+  <p class="aa-sub" id="aaSub">আপনার অ্যাকাউন্টে Login করুন</p>
+  <form id="aaForm">
+   <div id="aaNameWrap" hidden>
+    <label for="aaName">আপনার নাম</label><input id="aaName" type="text" maxlength="80" autocomplete="name" placeholder="আপনার নাম">
+   </div>
+   <label for="aaEmail">Email Address</label>
+   <input id="aaEmail" type="email" required maxlength="254" autocomplete="email" placeholder="name@example.com">
+   <label for="aaPassword">Password</label>
+   <input id="aaPassword" type="password" required minlength="8" maxlength="128" autocomplete="current-password" placeholder="কমপক্ষে ৮ অক্ষর">
+   <div class="aa-error" id="aaError" role="alert"></div>
+   <button class="aa-primary" id="aaSubmit" type="submit">Login</button>
+  </form>
+  <button class="aa-switch" type="button" id="aaSwitch">নতুন অ্যাকাউন্ট খুলুন · Register</button>
+  <div class="aa-or">অথবা</div>
+  <div id="auraGoogle"></div>
+  <p class="aa-google-note" id="aaGoogleNote"></p>
+ </div>
+</div>
 <script>
-// ==========================================
-// 17. ADD MONEY PAGE
-// ==========================================
 (function(){
-  function $(id){return document.getElementById(id)}
-  var loggedIn=false;
-  var MIN=10;
-  function toast(m){var t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(function(){t.classList.remove('show')},2400);}
-
-  // setProfile থেকে লগইন স্ট্যাটাস ও ব্যালেন্স নেওয়া
-  var orig=window.setProfile;
-  window.setProfile=function(p){
-    if(orig) orig(p);
-    p=p||{}; loggedIn=!!p.loggedIn;
-    $('amBal').textContent=(p.balance==null?0:p.balance);
-    ui();
-  };
-  function ui(){
-    $('amLg').style.display=loggedIn?'none':'flex';
-    $('amGoTx').textContent=loggedIn?'Add Money Securely':'Login';
+ 'use strict';
+ var modal=document.getElementById('auraAuth'), form=document.getElementById('aaForm');
+ var mode='login', user=null, afterLogin=null, googleReady=false;
+ function $(id){return document.getElementById(id);}
+ function toast(msg){
+  var t=$('toast'); if(t){t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2600);}
+ }
+ function api(url,body){
+  return fetch(url,{method:body?'POST':'GET',credentials:'same-origin',
+   headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined})
+   .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Request failed');return j;});});
+ }
+ function profile(u){
+  user=u||null;
+  if(window.setProfile)window.setProfile(user?{loggedIn:true,name:user.name,email:user.email,verified:!!user.verified,balance:Number(user.balance||0),supportPin:user.supportPin||'',avatar:user.avatar||'',orders:0,codes:0}:{});
+  var n=$('accName'),m=$('accMail'),lo=$('accLo');
+  if(n)n.textContent=user?'Hi, '+(user.name||'User'):'Hi, Guest';
+  if(m)m.textContent=user?user.email:'লগইন করে অর্ডার করুন';
+  if(lo){lo.querySelector('span').textContent=user?'Logout':'Login';lo.querySelector('use').setAttribute('href',user?'#a-power':'#a-in');}
+  var tx=$('acLoTx');if(tx)tx.textContent=user?'Logout':'Login';
+ }
+ function open(callback){
+  afterLogin=typeof callback==='function'?callback:null;
+  modal.classList.add('show');modal.setAttribute('aria-hidden','false');
+  $('aaError').textContent='';
+  setTimeout(function(){$('aaEmail').focus();},80);
+ }
+ function close(){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');}
+ function setMode(next){
+  mode=next;
+  $('aaTitle').textContent=mode==='register'?'Create Account':'Welcome Back';
+  $('aaSub').textContent=mode==='register'?'নতুন অ্যাকাউন্ট তৈরি করুন':'আপনার অ্যাকাউন্টে Login করুন';
+  $('aaNameWrap').hidden=mode!=='register';
+  $('aaPassword').autocomplete=mode==='register'?'new-password':'current-password';
+  $('aaSubmit').textContent=mode==='register'?'Register':'Login';
+  $('aaSwitch').textContent=mode==='register'?'আগে অ্যাকাউন্ট আছে? Login করুন':'নতুন অ্যাকাউন্ট খুলুন · Register';
+  $('aaError').textContent='';
+ }
+ function done(u){
+  profile(u);close();toast('সফলভাবে Login হয়েছে');
+  window.dispatchEvent(new Event('aura-auth-ready'));
+  if(afterLogin){var cb=afterLogin;afterLogin=null;cb();}
+ }
+ form.addEventListener('submit',function(e){
+  e.preventDefault();
+  var body={email:$('aaEmail').value.trim(),password:$('aaPassword').value};
+  if(mode==='register')body.name=$('aaName').value.trim();
+  $('aaSubmit').disabled=true;$('aaSubmit').textContent='অপেক্ষা করুন...';$('aaError').textContent='';
+  api(mode==='register'?'/api/auth/register':'/api/auth/login',body)
+   .then(function(r){done(r.user);})
+   .catch(function(err){$('aaError').textContent=err.message;})
+   .finally(function(){$('aaSubmit').disabled=false;$('aaSubmit').textContent=mode==='register'?'Register':'Login';});
+ });
+ $('aaSwitch').onclick=function(){setMode(mode==='login'?'register':'login');};
+ $('aaClose').onclick=close;
+ modal.addEventListener('click',function(e){if(e.target===modal)close();});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+ function googleCredential(response){
+  api('/api/auth/google',{credential:response.credential})
+   .then(function(r){done(r.user);})
+   .catch(function(err){$('aaError').textContent=err.message;});
+ }
+ function initGoogle(clientId){
+  if(!clientId){$('aaGoogleNote').textContent='Google Login চালু করতে সাইটের মালিককে Google OAuth Client ID সেট করতে হবে।';return;}
+  function start(){
+   if(!window.google||!google.accounts||!google.accounts.id)return;
+   google.accounts.id.initialize({client_id:clientId,callback:googleCredential});
+   google.accounts.id.renderButton($('auraGoogle'),{theme:'outline',size:'large',shape:'pill',text:'continue_with',width:300});
+   googleReady=true;
   }
-  ui();
-
-  var inp=$('amInp'), qk=[].slice.call(document.querySelectorAll('#amQk button'));
-  function mark(){ qk.forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v')===inp.value); }); }
-  inp.addEventListener('input',function(){ inp.value=inp.value.replace(/[^0-9]/g,''); mark(); });
-  qk.forEach(function(b){ b.onclick=function(){ inp.value=b.getAttribute('data-v'); mark(); }; });
-  $('amGo').onclick=function(){
-    if(!loggedIn){ location.hash='login'; return; }
-    var amt=parseInt(inp.value,10);
-    if(!amt||amt<MIN){ toast('কমপক্ষে '+MIN+' ৳ লিখুন'); inp.focus(); return; }
-    // পেমেন্ট সিস্টেম যুক্ত করলে window.onAddMoney = function(d){...} সেট করুন
-    if(typeof window.onAddMoney==='function') window.onAddMoney({amount:amt});
-    else toast('পেমেন্ট সিস্টেম এখনও যুক্ত করা হয়নি');
-  };
-
-  var panel=$('accPanel');
-  function sync(){
-    if(location.hash==='#add-money'){
-      panel.classList.remove('show'); panel.setAttribute('aria-hidden','true'); document.body.style.overflow='';
-    }
-  }
-  window.addEventListener('hashchange',sync); sync();
+  if(window.google&&google.accounts){start();return;}
+  var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.defer=true;s.onload=start;
+  s.onerror=function(){$('aaGoogleNote').textContent='Google Login লোড হয়নি। পরে চেষ্টা করুন।';};
+  document.head.appendChild(s);
+ }
+ window.AuraAuth={open:open,close:close,isLoggedIn:function(){return !!user;},getUser:function(){return user;},requireLogin:function(cb){if(user)return true;open(cb);return false;}};
+ api('/api/auth/config').then(function(c){initGoogle(c.googleClientId||'');}).catch(function(){initGoogle('');});
+ api('/api/auth/me').then(function(r){
+  profile(r.user);
+ }).catch(function(){profile(null);});
+ // Existing menu login/logout buttons now use the customer account session.
+ var menuLogin=$('accLo'), profileLogout=$('acLogout');
+ function logout(){
+  api('/api/auth/logout',{}).then(function(){profile(null);toast('Logout হয়েছে');})
+   .catch(function(err){toast(err.message);});
+ }
+ if(menuLogin)menuLogin.onclick=function(){if(user){logout();}else{setMode('login');open();}};
+ if(profileLogout)profileLogout.onclick=function(){if(user)logout();else{setMode('login');open();}};
+ // If customer visits orders without signing in, ask them to login first.
+ window.addEventListener('hashchange',function(){
+  if(location.hash==='#my-orders'&&!user){open(function(){loadOrdersAfterAuth();});}
+ });
+ function loadOrdersAfterAuth(){if(location.hash==='#my-orders')window.dispatchEvent(new Event('aura-auth-ready'));}
+ window.addEventListener('aura-auth-ready',function(){});
 })();
 </script>
+
+<div id="trxModal" aria-hidden="true">
+ <div class="trx-sheet" role="dialog" aria-modal="true" aria-labelledby="trxTitle">
+  <h2 id="trxTitle">পেমেন্ট সম্পন্ন করুন</h2>
+  <div class="trx-methods" id="trxMethods"></div>
+  <div class="trx-panel">
+   <div>নির্বাচিত প্যাকেজ: <b id="trxPackage">—</b></div>
+   <div>পেমেন্ট Amount: <b id="trxPrice">৳0</b></div>
+   <div>নিচের নম্বরে Send Money করুন:</div>
+   <div class="trx-number"><strong id="trxNumber">নম্বর সেট করা নেই</strong><button type="button" id="trxCopy">Copy</button></div>
+   <div>পেমেন্ট করার পর Transaction ID লিখুন।</div>
+  </div>
+  <label for="trxAmount">Amount (৳)</label>
+  <input id="trxAmount" type="number" inputmode="decimal" min="1" step="0.01">
+  <label for="trxId">Transaction ID</label>
+  <input id="trxId" type="text" autocomplete="off" maxlength="80" placeholder="আপনার Transaction ID দিন">
+  <p class="trx-small">আপনার পেমেন্ট যাচাই না হওয়া পর্যন্ত অর্ডার Pending থাকবে। ভুল Transaction ID দিলে অর্ডার বাতিল হতে পারে।</p>
+  <button class="trx-submit" type="button" id="trxSubmit">VERIFY &amp; SUBMIT</button>
+  <button class="trx-close" type="button" id="trxClose">বন্ধ করুন</button>
+ </div>
+</div>
+<script>
+(function(){
+ 'use strict';
+ var modal=document.getElementById('trxModal'), methodsBox=document.getElementById('trxMethods');
+ var current=null, methods=[], selected=null, busy=false;
+ var BUY_IDS=['buyBtn','uidBuy','wmBuy','wlBuy','luBuy','inBuy'];
+ var VIEWS=[
+  {id:'ffView',product:'ff',input:'uid'},
+  {id:'uidView',product:'uid',input:'uidInp'},
+  {id:'wmView',product:'wm',input:'wmInp'},
+  {id:'wlView',product:'wl',input:'wlInp'},
+  {id:'luView',product:'lu',input:'luInp'},
+  {id:'inView',product:'in',input:'inInp'}
+ ];
+ function customerLoggedIn(){return !!(window.AuraAuth&&window.AuraAuth.isLoggedIn());}
+ function toast(m){
+  var el=document.getElementById('toast');
+  if(el){el.textContent=m;el.classList.add('show');setTimeout(function(){el.classList.remove('show')},2600);}
+  else alert(m);
+ }
+ function api(url,body){
+  var opt={method:body===undefined?'GET':'POST',headers:{}};
+  if(body!==undefined){opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(body);}
+  return fetch(url,opt).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Request failed');return j;});});
+ }
+ function openFor(button){
+  var view=VIEWS.filter(function(x){return x.id===button.closest('main').id;})[0];
+  if(!view)return;
+  var root=document.getElementById(view.id),pk=root.querySelector('.pk.on');
+  if(!pk){toast('আগে একটি রিচার্জ প্যাকেজ সিলেক্ট করুন');return;}
+  var inp=document.getElementById(view.input),playerId=inp?inp.value.trim():'';
+  if(!/^\d{6,20}$/.test(playerId)){toast('সঠিক Player ID দিন');if(inp)inp.focus();return;}
+  current={product:view.product,packageName:pk.dataset.name,price:Number(pk.dataset.price),playerId:playerId};
+  if(!customerLoggedIn()){
+   window.AuraAuth.requireLogin(function(){openFor(button);});
+   return;
+  }
+  document.getElementById('trxPackage').textContent=current.packageName;
+  document.getElementById('trxPrice').textContent='৳'+current.price.toFixed(2);
+  document.getElementById('trxAmount').value=current.price;
+  document.getElementById('trxId').value='';
+  modal.classList.add('show');modal.setAttribute('aria-hidden','false');
+  api('/api/payments').then(function(data){
+   methods=data.methods||[];renderMethods();
+   if(!methods.length)document.getElementById('trxNumber').textContent='Admin Panel থেকে পেমেন্ট নম্বর সেট করুন';
+  }).catch(function(){methods=[];renderMethods();document.getElementById('trxNumber').textContent='পেমেন্ট নম্বর লোড হয়নি';});
+ }
+ function renderMethods(){
+  methodsBox.innerHTML='';
+  if(!methods.length){methodsBox.innerHTML='<p class="trx-small">কোনো পেমেন্ট মাধ্যম চালু নেই। Admin-এর সাথে যোগাযোগ করুন।</p>';selected=null;return;}
+  if(!selected||!methods.some(function(x){return x.id===selected;}))selected=methods[0].id;
+  methods.forEach(function(m){
+   var b=document.createElement('button');b.type='button';b.className='trx-method'+(m.id===selected?' on':'');b.textContent=m.name;
+   b.onclick=function(){selected=m.id;renderMethods();updateNumber();};
+   methodsBox.appendChild(b);
+  });
+  updateNumber();
+ }
+ function updateNumber(){
+  var m=methods.filter(function(x){return x.id===selected;})[0];
+  document.getElementById('trxNumber').textContent=m?m.number:'নম্বর সেট করা নেই';
+ }
+ document.addEventListener('click',function(e){
+  var b=e.target.closest ? e.target.closest('#'+BUY_IDS.join(', #')) : null;
+  if(!b)return;
+  e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+  if(!b.closest('main'))return;
+  openFor(b);
+ },true);
+ document.getElementById('trxClose').onclick=close;
+ modal.addEventListener('click',function(e){if(e.target===modal)close();});
+ function close(){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');}
+ document.getElementById('trxCopy').onclick=function(){
+  var t=document.getElementById('trxNumber').textContent;
+  if(!t||t.indexOf('নম্বর')===0){toast('পেমেন্ট নম্বর নেই');return;}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast('নম্বর কপি হয়েছে');}).catch(function(){toast('কপি করা যায়নি');});
+  else{var x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();toast('নম্বর কপি হয়েছে');}
+ };
+ document.getElementById('trxSubmit').onclick=function(){
+  if(busy||!current)return;
+  var amount=Number(document.getElementById('trxAmount').value),trxId=document.getElementById('trxId').value.trim();
+  if(!selected){toast('পেমেন্ট মাধ্যম চালু নেই');return;}
+  if(Math.round(amount*100)!==Math.round(current.price*100)){toast('সঠিক Amount লিখুন');return;}
+  if(!trxId){toast('Transaction ID দিন');document.getElementById('trxId').focus();return;}
+  if(!customerLoggedIn()){window.AuraAuth.open();return;}
+  busy=true;var btn=this;btn.disabled=true;btn.textContent='অপেক্ষা করুন...';
+  api('/api/orders',{product:current.product,packageName:current.packageName,playerId:current.playerId,method:selected,trxId:trxId,amount:amount})
+   .then(function(r){close();toast('অর্ডার জমা হয়েছে। Order ID: '+r.order.id);if(location.hash==='#my-orders')loadMyOrders();})
+   .catch(function(e){toast(e.message);})
+   .finally(function(){busy=false;btn.disabled=false;btn.textContent='VERIFY & SUBMIT';});
+ };
+ function loadMyOrders(){
+  if(!customerLoggedIn()){if(window.AuraAuth)window.AuraAuth.open();return;}
+  api('/api/orders').then(function(items){if(window.renderOrders)window.renderOrders(items);}).catch(function(e){toast(e.message);});
+ }
+ window.addEventListener('hashchange',function(){if(location.hash==='#my-orders')loadMyOrders();});
+ if(location.hash==='#my-orders')loadMyOrders();
+})();
+</script>
+
 </body>
 </html>

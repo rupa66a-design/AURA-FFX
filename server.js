@@ -16,6 +16,10 @@ const ROOT_DIR = __dirname;
 
 const ADMIN_PASSWORD = process.env['FFX-PASS'] || process.env.FFX_PASS || '';
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT_DIR, 'data'));
+const GOOGLE_CLIENT_ID = (process.env.GOOGLE_CLIENT_ID || process.env['GOOGLE-ID'] || process.env.GOOGLE_ID || '').trim();
+const AUTH_SESSION_SECRET = process.env.AUTH_SESSION_SECRET || ADMIN_PASSWORD || crypto.randomBytes(32).toString('hex');
+const CUSTOMER_DB_FILE = path.join(DATA_DIR, 'users.json');
+const CUSTOMER_SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
 const CONFIG_FILE = path.join(DATA_DIR, 'config.json');
 const SESSION_MS = 12 * 60 * 60 * 1000;
@@ -644,8 +648,147 @@ function removeUpload(name) {
   if (name && SAFE_FILE.test(name)) fs.unlink(path.join(UPLOAD_DIR, name), function () {});
 }
 
+function customerCookie(req) {
+  const raw = req.headers.cookie || '';
+  const m = raw.match(/(?:^|;\s*)aura_customer=([^;]+)/);
+  return m ? decodeURIComponent(m[1]) : '';
+}
+function customerSessionToken(userId) {
+  const payload = Buffer.from(JSON.stringify({ uid: userId, exp: Date.now() + CUSTOMER_SESSION_MS })).toString('base64url');
+  const sig = crypto.createHmac('sha256', AUTH_SESSION_SECRET).update(payload).digest('base64url');
+  return payload + '.' + sig;
+}
+function verifyCustomerSession(token) {
+  if (!token || typeof token !== 'string') return null;
+  const p = token.split('.');
+  if (p.length !== 2) return null;
+  const expected = crypto.createHmac('sha256', AUTH_SESSION_SECRET).update(p[0]).digest();
+  let got;
+  try { got = Buffer.from(p[1], 'base64url'); } catch (_) { return null; }
+  if (got.length !== expected.length || !crypto.timingSafeEqual(got, expected)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(p[0], 'base64url').toString('utf8'));
+    if (!data.uid || !Number.isFinite(data.exp) || data.exp <= Date.now()) return null;
+    return data.uid;
+  } catch (_) { return null; }
+}
+function setCustomerCookie(res, userId) {
+  res.setHeader('Set-Cookie', 'aura_customer=' + encodeURIComponent(customerSessionToken(userId)) + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + Math.floor(CUSTOMER_SESSION_MS / 1000));
+}
+function clearCustomerCookie(res) {
+  res.setHeader('Set-Cookie', 'aura_customer=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
+}
+function publicCustomer(u) {
+  return { id: u.id, name: u.name, email: u.email, avatar: u.avatar || '', balance: Number(u.balance || 0), supportPin: u.supportPin || '', verified: !!u.verified };
+}
+let customerDbChain = Promise.resolve();
+async function readCustomerDb() {
+  if (!process.env.DATA_DIR) throw new Error('Customer account নিরাপদে রাখতে Render Persistent Disk লাগবে। Environment-এ DATA_DIR=/var/data সেট করুন।');
+  try { return JSON.parse(fs.readFileSync(CUSTOMER_DB_FILE, 'utf8')); }
+  catch (e) { if (e.code === 'ENOENT') return { users: [] }; throw new Error('Customer database পড়া যাচ্ছে না'); }
+}
+async function writeCustomerDb(db) {
+  if (!process.env.DATA_DIR) throw new Error('Customer account নিরাপদে রাখতে Render Persistent Disk লাগবে।');
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const tmp = CUSTOMER_DB_FILE + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(db, null, 2));
+  fs.renameSync(tmp, CUSTOMER_DB_FILE);
+}
+function withCustomerDb(fn) {
+  const task = customerDbChain.then(async function () {
+    const db = await readCustomerDb();
+    if (!db || !Array.isArray(db.users)) throw new Error('Customer database format ঠিক নেই');
+    const result = await fn(db);
+    await writeCustomerDb(db);
+    return result;
+  });
+  customerDbChain = task.catch(function () {});
+  return task;
+}
+async function findCustomer(req) {
+  const uid = verifyCustomerSession(customerCookie(req));
+  if (!uid) return null;
+  const db = await readCustomerDb();
+  const u = db.users.find(function (x) { return x.id === uid; });
+  return u || null;
+}
+function passwordHash(password, salt) {
+  return new Promise(function (resolve, reject) {
+    crypto.scrypt(password, salt, 64, function (err, key) { if (err) reject(err); else resolve(key.toString('hex')); });
+  });
+}
+function validEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254; }
+async function handleCustomerAuth(req, res, pathname) {
+  if (req.method === 'GET' && pathname === '/api/auth/config') return sendJson(res, 200, { googleClientId: GOOGLE_CLIENT_ID });
+  if (req.method === 'GET' && pathname === '/api/auth/me') {
+    const u = await findCustomer(req);
+    return sendJson(res, 200, { user: u ? publicCustomer(u) : null });
+  }
+  if (req.method === 'POST' && pathname === '/api/auth/logout') {
+    clearCustomerCookie(res);
+    return sendJson(res, 200, { ok: true });
+  }
+  if (req.method === 'POST' && pathname === '/api/auth/register') {
+    const body = await readJson(req, 8192);
+    const name = String(body.name || '').trim().slice(0, 80);
+    const email = String(body.email || '').trim().toLowerCase();
+    const password = String(body.password || '');
+    if (name.length < 2 || !validEmail(email) || password.length < 8 || password.length > 128) return sendJson(res, 400, { error: 'নাম, সঠিক Email এবং কমপক্ষে ৮ অক্ষরের Password দিন' });
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = await passwordHash(password, salt);
+    const user = { id: crypto.randomBytes(16).toString('hex'), name: name, email: email, salt: salt, passwordHash: hash, avatar: '', balance: 0, supportPin: String(crypto.randomInt(1000000, 10000000)), verified: false, createdAt: new Date().toISOString() };
+    await withCustomerDb(function (db) {
+      if (db.users.some(function (x) { return x.email === email; })) throw new Error('এই Email দিয়ে আগে থেকেই Account আছে');
+      db.users.push(user);
+    });
+    setCustomerCookie(res, user.id);
+    return sendJson(res, 201, { user: publicCustomer(user) });
+  }
+  if (req.method === 'POST' && pathname === '/api/auth/login') {
+    const body = await readJson(req, 8192);
+    const email = String(body.email || '').trim().toLowerCase();
+    const password = String(body.password || '');
+    const ip = clientIp(req), wait = lockedFor(ip);
+    if (wait > 0) return sendJson(res, 429, { error: 'অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।' });
+    const db = await readCustomerDb();
+    const u = db.users.find(function (x) { return x.email === email; });
+    const candidate = u ? await passwordHash(password, u.salt) : await passwordHash(password || 'invalid-password', 'aura-ffx-dummy-salt');
+    if (!u || !safeEq(candidate, u.passwordHash)) { recordFail(ip); return sendJson(res, 401, { error: 'Email অথবা Password ঠিক নেই' }); }
+    fails.delete(ip);
+    setCustomerCookie(res, u.id);
+    return sendJson(res, 200, { user: publicCustomer(u) });
+  }
+  if (req.method === 'POST' && pathname === '/api/auth/google') {
+    if (!GOOGLE_CLIENT_ID) return sendJson(res, 503, { error: 'Render Environment-এ GOOGLE_CLIENT_ID সেট করা নেই' });
+    const body = await readJson(req, 16384);
+    const credential = String(body.credential || '');
+    if (!credential || credential.length > 10000) return sendJson(res, 400, { error: 'Google credential পাওয়া যায়নি' });
+    const verify = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential), { signal: AbortSignal.timeout(10000) });
+    if (!verify.ok) return sendJson(res, 401, { error: 'Google Login যাচাই করা যায়নি। আবার চেষ্টা করুন।' });
+    const info = await verify.json();
+    if (info.aud !== GOOGLE_CLIENT_ID || !['accounts.google.com', 'https://accounts.google.com'].includes(info.iss) || info.email_verified !== 'true' || Number(info.exp) * 1000 <= Date.now() || !validEmail(String(info.email || ''))) return sendJson(res, 401, { error: 'Google Account যাচাই ব্যর্থ হয়েছে' });
+    const email = String(info.email).toLowerCase();
+    const result = await withCustomerDb(function (db) {
+      let u = db.users.find(function (x) { return x.email === email; });
+      if (!u) {
+        u = { id: crypto.randomBytes(16).toString('hex'), name: String(info.name || info.given_name || 'Google User').slice(0, 80), email: email, salt: '', passwordHash: '', avatar: String(info.picture || '').slice(0, 1000), balance: 0, supportPin: String(crypto.randomInt(1000000, 10000000)), verified: true, createdAt: new Date().toISOString() };
+        db.users.push(u);
+      } else {
+        u.verified = true;
+        if (!u.name) u.name = String(info.name || 'Google User').slice(0, 80);
+        if (!u.avatar && info.picture) u.avatar = String(info.picture).slice(0, 1000);
+      }
+      return u;
+    });
+    setCustomerCookie(res, result.id);
+    return sendJson(res, 200, { user: publicCustomer(result) });
+  }
+  return sendJson(res, 404, { error: 'Not found' });
+}
+
 async function handleApi(req, res, pathname) {
   try {
+    if (pathname.startsWith('/api/auth/')) return await handleCustomerAuth(req, res, pathname);
     if (req.method === 'POST' && pathname === '/api/admin/login') {
       if (!ADMIN_PASSWORD) return sendJson(res, 503, { error: 'Render এ FFX-PASS সেট করা নেই। Environment এ FFX-PASS যোগ করে আবার Deploy করুন।' });
       const ip = clientIp(req);
