@@ -3377,6 +3377,19 @@ setInterval(fetchFreshAccountConfig, 15000);
 #trxModal .trx-submit{width:100%;height:48px;border:0;border-radius:10px;background:#f00065;color:#fff;font-weight:800;font-size:17px;margin-top:14px}
 #trxModal .trx-close{display:block;margin:10px auto 0;border:0;background:none;color:#666;padding:8px;font-weight:700}
 #trxModal .trx-small{font-size:12px;color:#665c6b;line-height:1.5}
+/* Brand-specific payment screens */
+#trxModal.theme-nagad .trx-sheet{background:#fff5f4}
+#trxModal.theme-nagad h2{color:#d71920}
+#trxModal.theme-nagad .trx-panel,#trxModal.theme-nagad .trx-submit{background:#d71920}
+#trxModal.theme-nagad .trx-method.on{border:2px solid #d71920;background:#fff0ef;color:#b51219}
+#trxModal.theme-nagad input:focus{border-color:#d71920;box-shadow:0 0 0 3px #d719201a}
+#trxModal.theme-bkash .trx-sheet{background:#fff5f8}
+#trxModal.theme-bkash h2{color:#e2136e}
+#trxModal.theme-bkash .trx-panel,#trxModal.theme-bkash .trx-submit{background:#e2136e}
+#trxModal.theme-bkash .trx-method.on{border:2px solid #e2136e;background:#ffe3ef;color:#c2185b}
+#trxModal.theme-bkash input:focus{border-color:#e2136e;box-shadow:0 0 0 3px #e2136e1a}
+#auraDeposit.theme-nagad .deposit-payment-number{background:#fff0ef;color:#b51219;border:1px solid #f3b5b5}
+#auraDeposit.theme-bkash .deposit-payment-number{background:#ffe3ef;color:#c2185b;border:1px solid #f3b4cf}
 </style>
 <div id="auraAuth" aria-hidden="true">
  <div class="aa-card" role="dialog" aria-modal="true" aria-labelledby="aaTitle">
@@ -3568,6 +3581,11 @@ setInterval(fetchFreshAccountConfig, 15000);
    if(!methods.length)document.getElementById('trxNumber').textContent='Admin Panel থেকে পেমেন্ট নম্বর সেট করুন';
   }).catch(function(){methods=[];renderMethods();document.getElementById('trxNumber').textContent='পেমেন্ট নম্বর লোড হয়নি';});
  }
+ function applyPaymentTheme(methodId){
+  modal.classList.remove('theme-bkash','theme-nagad');
+  if(methodId==='bkash')modal.classList.add('theme-bkash');
+  else if(methodId==='nagad')modal.classList.add('theme-nagad');
+ }
  function renderMethods(){
   methodsBox.innerHTML='';
   if(!methods.length){methodsBox.innerHTML='<p class="trx-small">কোনো পেমেন্ট মাধ্যম চালু নেই। Admin-এর সাথে যোগাযোগ করুন।</p>';selected=null;return;}
@@ -3577,9 +3595,11 @@ setInterval(fetchFreshAccountConfig, 15000);
    b.onclick=function(){selected=m.id;renderMethods();updateNumber();};
    methodsBox.appendChild(b);
   });
+  applyPaymentTheme(selected);
   updateNumber();
  }
  function updateNumber(){
+  applyPaymentTheme(selected);
   var m=methods.filter(function(x){return x.id===selected;})[0];
   document.getElementById('trxNumber').textContent=m?m.number:'নম্বর সেট করা নেই';
  }
@@ -3636,7 +3656,7 @@ setInterval(fetchFreshAccountConfig, 15000);
   <h2 style="margin:0 0 12px;color:#172554">Add Money · Wallet</h2>
   <label>Amount (৳)</label><input id="depAmount" type="number" min="10" max="100000" value="100" style="width:100%;padding:12px;border:1px solid #ccd5e1;border-radius:10px">
   <label>Payment Method</label><select id="depMethod" style="width:100%;padding:12px;border:1px solid #ccd5e1;border-radius:10px"><option value="bkash">bKash</option><option value="nagad">Nagad</option></select>
-  <p id="depNumber" style="font-weight:800;background:#f1f5f9;padding:12px;border-radius:10px">Payment number loading…</p>
+  <p id="depNumber" class="deposit-payment-number" style="font-weight:800;padding:12px;border-radius:10px">Payment number loading…</p>
   <label>Transaction ID</label><input id="depTrx" maxlength="80" placeholder="Transaction ID" style="width:100%;padding:12px;border:1px solid #ccd5e1;border-radius:10px">
   <p style="font-size:12px;color:#64748b">Send Money করার পর Transaction ID জমা দিন। Admin যাচাই করে অনুমোদন দিলে Wallet-এ টাকা যোগ হবে।</p>
   <button id="depSubmit" style="width:100%;padding:13px;background:#14532d;color:white;border:0;border-radius:10px;font-weight:800">Submit Deposit</button>
@@ -3650,7 +3670,14 @@ setInterval(fetchFreshAccountConfig, 15000);
  function api(url,body){return fetch(url,{method:body?'POST':'GET',credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Request failed');return j})})}
  var box=$('auraDeposit'),methods=[];
  function open(){if(!window.AuraAuth||!window.AuraAuth.isLoggedIn()){window.AuraAuth&&window.AuraAuth.open();return}box.style.display='flex';api('/api/payments').then(function(r){methods=r.methods||[];var s=$('depMethod');s.innerHTML='';methods.forEach(function(m){var o=document.createElement('option');o.value=m.id;o.textContent=m.name;s.appendChild(o)});update()}).catch(function(e){toast(e.message)})}
- function update(){var m=methods.filter(function(x){return x.id===$('depMethod').value})[0];$('depNumber').textContent=m?m.name+' Send Money: '+m.number:'Payment number unavailable'}
+ function update(){
+  var method=$('depMethod').value;
+  box.classList.remove('theme-bkash','theme-nagad');
+  if(method==='bkash')box.classList.add('theme-bkash');
+  else if(method==='nagad')box.classList.add('theme-nagad');
+  var m=methods.filter(function(x){return x.id===method})[0];
+  $('depNumber').textContent=m?m.name+' Send Money: '+m.number:'Payment number unavailable';
+ }
  $('depMethod').onchange=update;$('depClose').onclick=function(){box.style.display='none'};box.onclick=function(e){if(e.target===box)box.style.display='none'};
  $('depSubmit').onclick=function(){var amount=Number($('depAmount').value),method=$('depMethod').value,trxId=$('depTrx').value.trim();if(!amount||amount<10||!trxId){toast('কমপক্ষে ১০ টাকা এবং Transaction ID দিন');return}var b=this;b.disabled=true;api('/api/deposits',{amount:amount,method:method,trxId:trxId}).then(function(r){box.style.display='none';$('depTrx').value='';toast(r.message||'Deposit submitted')}).catch(function(e){toast(e.message)}).finally(function(){b.disabled=false})};
  window.onAddMoney=open;
