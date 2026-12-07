@@ -2307,8 +2307,8 @@ setInterval(fetchFreshAccountConfig, 15000);
 // 4. FF LIKES PRODUCT VIEW
 // ==========================================
 (function(){
-  // লগইন সিস্টেম যুক্ত করলে এটা true করে দিন
-  var isLoggedIn=false;
+  // Shared customer session: read the real login state from AuraAuth.
+  function isLoggedIn(){return !!(window.AuraAuth && window.AuraAuth.isLoggedIn());}
   var LOGIN_URL='#login';
 
   var home=document.getElementById('homeView'), ff=document.getElementById('ffView'), foot=document.getElementById('siteFooter');
@@ -2342,9 +2342,10 @@ setInterval(fetchFreshAccountConfig, 15000);
   var buy=document.getElementById('buyBtn'), warn=document.getElementById('loginWarn');
   function upd(){
     document.getElementById('needAmt').textContent=sel.price;
-    if(isLoggedIn){warn.style.display='none';buy.textContent='অর্ডার করুন';buy.href='#';}
+    if(isLoggedIn()){warn.style.display='none';buy.textContent='Buy Now';buy.href='#';}
     else{warn.style.display='flex';buy.textContent='Login';buy.href=LOGIN_URL;}
   }
+  window.addEventListener('aura-auth-ready',upd);
   document.querySelectorAll('#pkGrid .pk').forEach(function(b){
     b.onclick=function(){
       document.querySelectorAll('#pkGrid .pk').forEach(function(x){x.classList.remove('on')});
@@ -2368,7 +2369,7 @@ setInterval(fetchFreshAccountConfig, 15000);
     pn.innerHTML='<svg class="i"><use href="#chk"/></svg>আইডি: '+uid;
   };
   buy.addEventListener('click',function(e){
-    if(!isLoggedIn){ if(LOGIN_URL==='#')e.preventDefault(); return; }
+    if(!isLoggedIn()){ if(LOGIN_URL==='#')e.preventDefault(); return; }
     e.preventDefault();
     var uid=document.getElementById('uid').value.trim();
     if(!sel.name){toast('আগে একটি রিচার্জ প্যাকেজ সিলেক্ট করুন');return;}
@@ -2383,8 +2384,8 @@ setInterval(fetchFreshAccountConfig, 15000);
 // 5. UID TOPUP (BD) PRODUCT VIEW
 // ==========================================
 (function(){
-  // লগইন সিস্টেম যুক্ত করলে এটা true করে দিন
-  var isLoggedIn=false;
+  // Shared customer session: read the real login state from AuraAuth.
+  function isLoggedIn(){return !!(window.AuraAuth && window.AuraAuth.isLoggedIn());}
   var LOGIN_URL='#login';
 
   var BALANCE=0;          // ইউজারের ওয়ালেট ব্যালেন্স (ব্যাকএন্ড থেকে বসান)
@@ -2403,9 +2404,10 @@ setInterval(fetchFreshAccountConfig, 15000);
   function upd(){
     document.getElementById('uidNeed').textContent=sel.price;
     document.getElementById('uidBal').textContent=BALANCE.toFixed(2);
-    if(isLoggedIn){warn.style.display='none';balRow.style.display='flex';buy.textContent='Buy Now';buy.href='#';}
+    if(isLoggedIn()){warn.style.display='none';balRow.style.display='flex';buy.textContent='Buy Now';buy.href='#';}
     else{warn.style.display='flex';balRow.style.display='none';buy.textContent='Login';buy.href=LOGIN_URL;}
   }
+  window.addEventListener('aura-auth-ready',upd);
   var balRow=document.getElementById('uidBalRow'), rf=document.getElementById('uidRf');
   rf.onclick=function(){
     rf.classList.remove('spin'); void rf.offsetWidth; rf.classList.add('spin');
@@ -2452,7 +2454,7 @@ setInterval(fetchFreshAccountConfig, 15000);
     pn.innerHTML='<svg class="i"><use href="#chk"/></svg>আইডি: '+uid;
   };
   buy.addEventListener('click',function(e){
-    if(!isLoggedIn){ if(LOGIN_URL==='#')e.preventDefault(); return; }
+    if(!isLoggedIn()){ if(LOGIN_URL==='#')e.preventDefault(); return; }
     e.preventDefault();
     var uid=inp.value.trim();
     if(!sel.name){toast('আগে একটি রিচার্জ প্যাকেজ সিলেক্ট করুন');return;}
@@ -2466,8 +2468,8 @@ setInterval(fetchFreshAccountConfig, 15000);
 // 6. WEEKLY/MONTHLY PRODUCT VIEW
 // ==========================================
 (function(){
-  // লগইন সিস্টেম যুক্ত করলে এটা true করে দিন
-  var isLoggedIn=false;
+  // Shared customer session: read the real login state from AuraAuth.
+  function isLoggedIn(){return !!(window.AuraAuth && window.AuraAuth.isLoggedIn());}
   var LOGIN_URL='#login';
 
   var BALANCE=0;          // ইউজারের ওয়ালেট ব্যালেন্স (ব্যাকএন্ড থেকে বসান)
@@ -2486,9 +2488,10 @@ setInterval(fetchFreshAccountConfig, 15000);
   function upd(){
     document.getElementById('wmNeed').textContent=sel.price;
     document.getElementById('wmBal').textContent=BALANCE.toFixed(2);
-    if(isLoggedIn){warn.style.display='none';balRow.style.display='flex';buy.textContent='Buy Now';buy.href='#';}
+    if(isLoggedIn()){warn.style.display='none';balRow.style.display='flex';buy.textContent='Buy Now';buy.href='#';}
     else{warn.style.display='flex';balRow.style.display='none';buy.textContent='Login';buy.href=LOGIN_URL;}
   }
+  window.addEventListener('aura-auth-ready',upd);
   var balRow=document.getElementById('wmBalRow'), rf=document.getElementById('wmRf');
   rf.onclick=function(){
     rf.classList.remove('spin'); void rf.offsetWidth; rf.classList.add('spin');
@@ -2535,7 +2538,7 @@ setInterval(fetchFreshAccountConfig, 15000);
     pn.innerHTML='<svg class="i"><use href="#chk"/></svg>আইডি: '+uid;
   };
   buy.addEventListener('click',function(e){
-    if(!isLoggedIn){ if(LOGIN_URL==='#')e.preventDefault(); return; }
+    if(!isLoggedIn()){ if(LOGIN_URL==='#')e.preventDefault(); return; }
     e.preventDefault();
     var uid=inp.value.trim();
     if(!sel.name){toast('আগে একটি রিচার্জ প্যাকেজ সিলেক্ট করুন');return;}
@@ -2549,8 +2552,8 @@ setInterval(fetchFreshAccountConfig, 15000);
 // 7. WEEKLY LITE PRODUCT VIEW
 // ==========================================
 (function(){
-  // লগইন সিস্টেম যুক্ত করলে এটা true করে দিন
-  var isLoggedIn=false;
+  // Shared customer session: read the real login state from AuraAuth.
+  function isLoggedIn(){return !!(window.AuraAuth && window.AuraAuth.isLoggedIn());}
   var LOGIN_URL='#login';
 
   var BALANCE=0;          // ইউজারের ওয়ালেট ব্যালেন্স (ব্যাকএন্ড থেকে বসান)
@@ -2569,9 +2572,10 @@ setInterval(fetchFreshAccountConfig, 15000);
   function upd(){
     document.getElementById('wlNeed').textContent=sel.price;
     document.getElementById('wlBal').textContent=BALANCE.toFixed(2);
-    if(isLoggedIn){warn.style.display='none';balRow.style.display='flex';buy.textContent='Buy Now';buy.href='#';}
+    if(isLoggedIn()){warn.style.display='none';balRow.style.display='flex';buy.textContent='Buy Now';buy.href='#';}
     else{warn.style.display='flex';balRow.style.display='none';buy.textContent='Login';buy.href=LOGIN_URL;}
   }
+  window.addEventListener('aura-auth-ready',upd);
   var balRow=document.getElementById('wlBalRow'), rf=document.getElementById('wlRf');
   rf.onclick=function(){
     rf.classList.remove('spin'); void rf.offsetWidth; rf.classList.add('spin');
@@ -2618,7 +2622,7 @@ setInterval(fetchFreshAccountConfig, 15000);
     pn.innerHTML='<svg class="i"><use href="#chk"/></svg>আইডি: '+uid;
   };
   buy.addEventListener('click',function(e){
-    if(!isLoggedIn){ if(LOGIN_URL==='#')e.preventDefault(); return; }
+    if(!isLoggedIn()){ if(LOGIN_URL==='#')e.preventDefault(); return; }
     e.preventDefault();
     var uid=inp.value.trim();
     if(!sel.name){toast('আগে একটি রিচার্জ প্যাকেজ সিলেক্ট করুন');return;}
@@ -2632,8 +2636,8 @@ setInterval(fetchFreshAccountConfig, 15000);
 // 8. LEVEL UP PASS PRODUCT VIEW
 // ==========================================
 (function(){
-  // লগইন সিস্টেম যুক্ত করলে এটা true করে দিন
-  var isLoggedIn=false;
+  // Shared customer session: read the real login state from AuraAuth.
+  function isLoggedIn(){return !!(window.AuraAuth && window.AuraAuth.isLoggedIn());}
   var LOGIN_URL='#login';
 
   var BALANCE=0;          // ইউজারের ওয়ালেট ব্যালেন্স (ব্যাকএন্ড থেকে বসান)
@@ -2652,9 +2656,10 @@ setInterval(fetchFreshAccountConfig, 15000);
   function upd(){
     document.getElementById('luNeed').textContent=sel.price;
     document.getElementById('luBal').textContent=BALANCE.toFixed(2);
-    if(isLoggedIn){warn.style.display='none';balRow.style.display='flex';buy.textContent='Buy Now';buy.href='#';}
+    if(isLoggedIn()){warn.style.display='none';balRow.style.display='flex';buy.textContent='Buy Now';buy.href='#';}
     else{warn.style.display='flex';balRow.style.display='none';buy.textContent='Login';buy.href=LOGIN_URL;}
   }
+  window.addEventListener('aura-auth-ready',upd);
   var balRow=document.getElementById('luBalRow'), rf=document.getElementById('luRf');
   rf.onclick=function(){
     rf.classList.remove('spin'); void rf.offsetWidth; rf.classList.add('spin');
@@ -2701,7 +2706,7 @@ setInterval(fetchFreshAccountConfig, 15000);
     pn.innerHTML='<svg class="i"><use href="#chk"/></svg>আইডি: '+uid;
   };
   buy.addEventListener('click',function(e){
-    if(!isLoggedIn){ if(LOGIN_URL==='#')e.preventDefault(); return; }
+    if(!isLoggedIn()){ if(LOGIN_URL==='#')e.preventDefault(); return; }
     e.preventDefault();
     var uid=inp.value.trim();
     if(!sel.name){toast('আগে একটি রিচার্জ প্যাকেজ সিলেক্ট করুন');return;}
@@ -2715,8 +2720,8 @@ setInterval(fetchFreshAccountConfig, 15000);
 // 9. INDONESIA SERVER PRODUCT VIEW
 // ==========================================
 (function(){
-  // লগইন সিস্টেম যুক্ত করলে এটা true করে দিন
-  var isLoggedIn=false;
+  // Shared customer session: read the real login state from AuraAuth.
+  function isLoggedIn(){return !!(window.AuraAuth && window.AuraAuth.isLoggedIn());}
   var LOGIN_URL='#login';
 
   var BALANCE=0;          // ইউজারের ওয়ালেট ব্যালেন্স (ব্যাকএন্ড থেকে বসান)
@@ -2735,9 +2740,10 @@ setInterval(fetchFreshAccountConfig, 15000);
   function upd(){
     document.getElementById('inNeed').textContent=sel.price;
     document.getElementById('inBal').textContent=BALANCE.toFixed(2);
-    if(isLoggedIn){warn.style.display='none';balRow.style.display='flex';buy.textContent='Buy Now';buy.href='#';}
+    if(isLoggedIn()){warn.style.display='none';balRow.style.display='flex';buy.textContent='Buy Now';buy.href='#';}
     else{warn.style.display='flex';balRow.style.display='none';buy.textContent='Login';buy.href=LOGIN_URL;}
   }
+  window.addEventListener('aura-auth-ready',upd);
   var balRow=document.getElementById('inBalRow'), rf=document.getElementById('inRf');
   rf.onclick=function(){
     rf.classList.remove('spin'); void rf.offsetWidth; rf.classList.add('spin');
@@ -2784,7 +2790,7 @@ setInterval(fetchFreshAccountConfig, 15000);
     pn.innerHTML='<svg class="i"><use href="#chk"/></svg>আইডি: '+uid;
   };
   buy.addEventListener('click',function(e){
-    if(!isLoggedIn){ if(LOGIN_URL==='#')e.preventDefault(); return; }
+    if(!isLoggedIn()){ if(LOGIN_URL==='#')e.preventDefault(); return; }
     e.preventDefault();
     var uid=inp.value.trim();
     if(!sel.name){toast('আগে একটি রিচার্জ প্যাকেজ সিলেক্ট করুন');return;}
@@ -3435,6 +3441,7 @@ setInterval(fetchFreshAccountConfig, 15000);
   if(m)m.textContent=user?user.email:'লগইন করে অর্ডার করুন';
   if(lo){lo.querySelector('span').textContent=user?'Logout':'Login';lo.querySelector('use').setAttribute('href',user?'#a-power':'#a-in');}
   var tx=$('acLoTx');if(tx)tx.textContent=user?'Logout':'Login';
+  window.dispatchEvent(new Event('aura-auth-ready'));
  }
  function open(callback){
   afterLogin=typeof callback==='function'?callback:null;
