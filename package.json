@@ -1,12 +1,10 @@
 {
-  "name": "ff-topup",
-  "version": "1.0.0",
-  "description": "AURA FFX TRX Free Fire Topup Website with customer authentication",
+  "name": "aura-ffx-trx",
+  "version": "2.0.0",
+  "private": true,
+  "description": "AURA FFX TRX top-up website with PostgreSQL auth and wallet",
   "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "engines": {
-    "node": ">=16.0.0"
-  }
+  "scripts": {"start": "node server.js"},
+  "engines": {"node": ">=18.0.0"},
+  "dependencies": {"pg": "^8.16.3"}
 }
