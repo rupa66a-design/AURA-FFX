@@ -368,7 +368,9 @@ async function enter(){
 }
 
 var SECTIONS=[
-  {id:'site',title:'Site Editor',icon:'edit',render:renderSite}
+  {id:'site',title:'Site Editor',icon:'edit',render:renderSite},
+  {id:'payments',title:'Payment Settings',icon:'credit-card',render:renderPayments},
+  {id:'deposits',title:'Deposit & Order Review',icon:'list',render:renderDepositLink}
 ];
 
 function openMenu(){
@@ -513,6 +515,23 @@ function svgi(id,fill){return '<svg class="'+(fill?'s-f':'s-i')+'"><use href="#'
 function pen(label,id,inset){return '<button type="button" class="pen'+(inset?' in':'')+'" data-edit="'+id+'" aria-label="'+esc(label)+'">'+icon('pen')+'</button>'}
 function tv(id){var t=state.cfg.texts.filter(function(x){return x.id===id})[0];return t?t.value:''}
 function prodOf(key){return state.cfg.products.filter(function(x){return x.key===key})[0]}
+
+function renderPayments(root){
+  var box=document.createElement('div');box.className='site';
+  box.innerHTML='<h2 class="sec-title">Payment Settings</h2><div class="card"><h2>Customer Payment Numbers</h2><p class="d">bKash ও Nagad নম্বর এখানে সেট করুন। Save করলে ওয়েবসাইটের Top-up ও Add Money পেজে নম্বর দেখাবে। ফাঁকা রাখলে মাধ্যমটি বন্ধ থাকবে।</p><label class="lb">bKash Number</label><input class="inp" id="payBkash" inputmode="tel" maxlength="20" placeholder="01XXXXXXXXX"><label class="lb" style="display:block;margin-top:14px">Nagad Number</label><input class="inp" id="payNagad" inputmode="tel" maxlength="20" placeholder="01XXXXXXXXX"><div class="btns" style="margin-top:16px"><button type="button" class="btn" id="paySave">'+icon('save','width:16px;height:16px')+'Save Payment Numbers</button><button type="button" class="btn ghost" id="payReload">Refresh</button></div><p class="d" id="payStatus" style="margin-top:12px"></p></div><div class="note">Payment numbers are stored in PostgreSQL. Customer payments are still manually verified using Transaction ID; this does not enable automatic bKash/Nagad merchant settlement.</div>';
+  root.appendChild(box);
+  var bk= $('#payBkash',box),ng=$('#payNagad',box),msg=$('#payStatus',box),save=$('#paySave',box);
+  async function load(){msg.textContent='Loading…';try{var p=await api('/api/admin/payments');bk.value=p.bkash||'';ng.value=p.nagad||'';msg.textContent='Saved numbers loaded.'}catch(e){msg.textContent=e.message}}
+  $('#payReload',box).onclick=load;
+  save.onclick=async function(){save.disabled=true;msg.textContent='Saving…';try{var r=await api('/api/admin/payments',{bkash:bk.value,nagad:ng.value});msg.textContent=r.message+' — গ্রাহকের সাইট Refresh করুন।';toast('Payment numbers saved','ok')}catch(e){msg.textContent=e.message;toast(e.message,'bad')}finally{save.disabled=false}};
+  load();
+}
+
+function renderDepositLink(root){
+  var box=document.createElement('div');box.className='site';
+  box.innerHTML='<h2 class="sec-title">Deposit & Order Review</h2><div class="card"><h2>Customer Wallet Requests</h2><p class="d">গ্রাহকের Add Money অনুরোধ যাচাই করে Approve/Reject করুন এবং Top-up order status পরিচালনা করুন।</p><a class="btn" href="/admin-deposits.html" style="text-decoration:none">Open Deposit & Order Review</a></div>';
+  root.appendChild(box);
+}
 
 function renderSite(root){
   var box=document.createElement('div');box.className='site';root.appendChild(box);

@@ -33,6 +33,12 @@ if (DATABASE_URL) {
   pool = new Pool({ connectionString: DATABASE_URL, ssl: /localhost|127\.0\.0\.1/.test(DATABASE_URL) ? false : { rejectUnauthorized: false }, max: 5, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000 });
 }
 function dbRequired(){ if(!pool) throw new Error('DATABASE_URL সেট করা নেই'); }
+async function getPaymentSettings(){
+  if(!pool) return {bkash:BKASH_NUMBER,nagad:NAGAD_NUMBER};
+  const q=await pool.query('SELECT bkash_number,nagad_number FROM aura_payment_settings WHERE id=1');
+  const row=q.rows[0]||{};
+  return {bkash:row.bkash_number||'',nagad:row.nagad_number||''};
+}
 async function initCustomerDb(){
   if(!pool) return;
   await pool.query(`CREATE TABLE IF NOT EXISTS aura_users (
@@ -61,8 +67,10 @@ async function initCustomerDb(){
     id BIGSERIAL PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES aura_users(id), kind TEXT NOT NULL,
     amount NUMERIC(12,2) NOT NULL, reference TEXT NOT NULL UNIQUE, note TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
+  CREATE TABLE IF NOT EXISTS aura_payment_settings (id SMALLINT PRIMARY KEY CHECK (id=1), bkash_number TEXT NOT NULL DEFAULT '', nagad_number TEXT NOT NULL DEFAULT '', updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
   CREATE INDEX IF NOT EXISTS aura_deposits_status_idx ON aura_deposits(status,created_at DESC);
   CREATE INDEX IF NOT EXISTS aura_orders_user_idx ON aura_orders(user_id,created_at DESC);`);
+  await pool.query('INSERT INTO aura_payment_settings(id,bkash_number,nagad_number) VALUES(1,$1,$2) ON CONFLICT(id) DO NOTHING',[BKASH_NUMBER,NAGAD_NUMBER]);
 }
 function cookieValue(req,name){ const h=req.headers.cookie||''; const m=h.match(new RegExp('(?:^|;\\s*)'+name+'=([^;]+)')); return m?decodeURIComponent(m[1]):''; }
 function hashToken(t){return crypto.createHash('sha256').update(t).digest('hex');}
@@ -718,7 +726,7 @@ function removeUpload(name) {
 
 async function handleApi(req, res, pathname) {
   try {
-    if ((pathname.startsWith('/api/auth/') && pathname !== '/api/auth/config') || pathname.startsWith('/api/wallet/') || pathname.startsWith('/api/deposits') || pathname.startsWith('/api/admin/deposits') || pathname.startsWith('/api/admin/orders') || pathname === '/api/payments' || pathname.startsWith('/api/orders')) dbRequired();
+    if ((pathname.startsWith('/api/auth/') && pathname !== '/api/auth/config') || pathname.startsWith('/api/wallet/') || pathname.startsWith('/api/deposits') || pathname.startsWith('/api/admin/deposits') || pathname.startsWith('/api/admin/orders') || pathname === '/api/admin/payments' || pathname === '/api/payments' || pathname.startsWith('/api/orders')) dbRequired();
     if (req.method === 'GET' && pathname === '/api/auth/config') return sendJson(res,200,{googleClientId:GOOGLE_CLIENT_ID});
     if (req.method === 'POST' && pathname === '/api/auth/register') {
       const b=await readJson(req,8192), email=String(b.email||'').trim().toLowerCase(), name=String(b.name||'').trim().slice(0,80), password=String(b.password||'');
@@ -741,12 +749,12 @@ async function handleApi(req, res, pathname) {
     }
     if (req.method === 'GET' && pathname === '/api/auth/me') {const u=await currentCustomer(req);if(!u)return sendJson(res,200,{user:null});return sendJson(res,200,{user:publicUser(u,u.orders)});}
     if (req.method === 'POST' && pathname === '/api/auth/logout') {const raw=cookieValue(req,'aura_session');if(raw)await pool.query('DELETE FROM aura_sessions WHERE token_hash=$1',[hashToken(raw)]);clearCustomerCookie(res);return sendJson(res,200,{ok:true});}
-    if (req.method === 'GET' && pathname === '/api/payments') return sendJson(res,200,{methods:[BKASH_NUMBER?{id:'bkash',name:'bKash',number:BKASH_NUMBER}:null,NAGAD_NUMBER?{id:'nagad',name:'Nagad',number:NAGAD_NUMBER}:null].filter(Boolean)});
+    if (req.method === 'GET' && pathname === '/api/payments') {const p=await getPaymentSettings();return sendJson(res,200,{methods:[p.bkash?{id:'bkash',name:'bKash',number:p.bkash}:null,p.nagad?{id:'nagad',name:'Nagad',number:p.nagad}:null].filter(Boolean)});}
     if (req.method === 'GET' && pathname === '/api/wallet') {const u=await requireCustomer(req,res);if(!u)return;return sendJson(res,200,{balance:Number(u.balance),user:publicUser(u,u.orders)});}
     if (req.method === 'POST' && pathname === '/api/deposits') {
       const u=await requireCustomer(req,res);if(!u)return;const b=await readJson(req,8192),method=String(b.method||''),amount=Number(b.amount),trx=String(b.trxId||'').trim();
       if(!['bkash','nagad'].includes(method)||!Number.isFinite(amount)||amount<10||amount>100000||!/^.{5,80}$/.test(trx))return sendJson(res,400,{error:'Payment method, কমপক্ষে ১০ টাকা এবং সঠিক Transaction ID দিন'});
-      if((method==='bkash'&&!BKASH_NUMBER)||(method==='nagad'&&!NAGAD_NUMBER))return sendJson(res,400,{error:'এই পেমেন্ট মাধ্যমটি এখন চালু নেই'});
+      const pay=await getPaymentSettings();if((method==='bkash'&&!pay.bkash)||(method==='nagad'&&!pay.nagad))return sendJson(res,400,{error:'এই পেমেন্ট মাধ্যমটি এখন চালু নেই'});
       const client=await pool.connect();try{await client.query('BEGIN');await client.query('INSERT INTO aura_trx_claims(trx_id,user_id,source) VALUES($1,$2,$3)',[trx,u.id,'deposit']);const q=await client.query('INSERT INTO aura_deposits(user_id,method,amount,trx_id) VALUES($1,$2,$3,$4) RETURNING id,status',[u.id,method,amount,trx]);await client.query('COMMIT');return sendJson(res,201,{deposit:q.rows[0],message:'Deposit অনুরোধ জমা হয়েছে; Admin যাচাই করবেন'});}catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
     }
     if (req.method === 'GET' && pathname === '/api/deposits') {const u=await requireCustomer(req,res);if(!u)return;const q=await pool.query('SELECT id,method,amount,trx_id,status,created_at FROM aura_deposits WHERE user_id=$1 ORDER BY id DESC LIMIT 50',[u.id]);return sendJson(res,200,{deposits:q.rows});}
@@ -755,7 +763,7 @@ async function handleApi(req, res, pathname) {
       const u=await requireCustomer(req,res);if(!u)return;const b=await readJson(req,8192),price=packagePrice(String(b.product||''),String(b.packageName||''));
       const method=String(b.method||''),trx=String(b.trxId||'').trim(),player=String(b.playerId||'').trim();
       if(!['bkash','nagad'].includes(method)||!/^\d{6,20}$/.test(player)||Math.round(Number(b.amount)*100)!==Math.round(price.price*100)||!trx)return sendJson(res,400,{error:'অর্ডারের তথ্য সঠিক নয়'});
-      if((method==='bkash'&&!BKASH_NUMBER)||(method==='nagad'&&!NAGAD_NUMBER))return sendJson(res,400,{error:'Payment method চালু নেই'});
+      const pay=await getPaymentSettings();if((method==='bkash'&&!pay.bkash)||(method==='nagad'&&!pay.nagad))return sendJson(res,400,{error:'Payment method চালু নেই'});
       const client=await pool.connect();try{await client.query('BEGIN');await client.query('INSERT INTO aura_trx_claims(trx_id,user_id,source) VALUES($1,$2,$3)',[trx,u.id,'order']);const q=await client.query('INSERT INTO aura_orders(user_id,product,package_name,player_id,amount,method,trx_id) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id,status',[u.id,b.product,price.name,player,price.price,method,trx]);await client.query('COMMIT');return sendJson(res,201,{order:q.rows[0]});}catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
     }
     if (req.method === 'POST' && pathname === '/api/wallet/purchase') {
@@ -788,6 +796,20 @@ async function handleApi(req, res, pathname) {
 
     if (!pathname.startsWith('/api/admin/')) return sendJson(res, 404, { error: 'Not found' });
     if (!isAuthed(req)) return sendJson(res, 401, { error: 'লগইন করুন' });
+
+    if (req.method === 'GET' && pathname === '/api/admin/payments') {
+      const p=await getPaymentSettings();
+      return sendJson(res,200,{bkash:p.bkash,nagad:p.nagad});
+    }
+    if (req.method === 'POST' && pathname === '/api/admin/payments') {
+      const b=await readJson(req,4096);
+      const bkash=String(b.bkash||'').trim().replace(/[\s-]/g,'');
+      const nagad=String(b.nagad||'').trim().replace(/[\s-]/g,'');
+      const valid=v=>!v||/^\+?[0-9]{8,16}$/.test(v);
+      if(!valid(bkash)||!valid(nagad))return sendJson(res,400,{error:'সঠিক bKash/Nagad নম্বর দিন (৮–১৬ ডিজিট)'});
+      await pool.query('INSERT INTO aura_payment_settings(id,bkash_number,nagad_number,updated_at) VALUES(1,$1,$2,NOW()) ON CONFLICT(id) DO UPDATE SET bkash_number=EXCLUDED.bkash_number,nagad_number=EXCLUDED.nagad_number,updated_at=NOW()',[bkash,nagad]);
+      return sendJson(res,200,{ok:true,bkash,nagad,message:'পেমেন্ট নম্বর সংরক্ষণ হয়েছে'});
+    }
 
     if (req.method === 'GET' && pathname === '/api/admin/config') {
       return sendJson(res, 200, currentView());
