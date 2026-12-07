@@ -1,5 +1,5 @@
 {
-  "logo": null,
+  "logo": "logo-1796626110224.png",
   "ffBanner": "ff-banner-1793889276282.jpg",
   "banners": [
     "banner-1794230044928-905.jpg",
@@ -25,30 +25,5 @@
   "texts": {
     "hours": "সকাল ৯টা থেকে রাত ১০টা",
     "warn": "১৮ বছরের নিচে অভিভাবকের অনুমতি ছাড়া অর্ডার করা সম্পূর্ণ নিষিদ্ধ। ১৮ বছরের নিচে টপআপকরলে পরবর্তীতে কোন সমস্যা হলে এর দায় ভার আমরা নিব না\nদয়া করে ১৮ বছরের৷ নিচে কেউ অর্ডার করবেন না"
-  },
-  "payments": {
-    "bKash": "01798547978",
-    "Rocket": "01798547978",
-    "Nagad": "01779472554"
-  },
-  "orders": [],
-  "deposits": [],
-  "balances": {},
-  "users": [
-    {
-      "id": "ede66079d60a62b007f9f924beed7a5e0fec082d",
-      "name": "RIFAT",
-      "email": "hxff7720@gmail.com",
-      "passwordSalt": "a82a3b3cdea18732594de9a1a2e7775b",
-      "passwordHash": "ef767241e2ff2fa5b1a7b0cc624f4c92f845a25280846e37e179dadc8e54ae94d9bac29058d7d2a19767f90c3d1b8f8012f2d240c910459a413b16e461ec8ccc",
-      "createdAt": "2026-12-03T15:12:52.015Z"
-    }
-  ],
-  "sessions": [
-    {
-      "tokenHash": "9e49b0788aa89fcd6431d3e5aadc0448320ebb7d331eb84d14736c44afc2d1ce",
-      "userId": "ede66079d60a62b007f9f924beed7a5e0fec082d",
-      "expires": 1798902773612
-    }
-  ]
+  }
 }
