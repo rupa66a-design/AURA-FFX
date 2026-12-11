@@ -20,7 +20,9 @@
       "url": ""
     }
   ],
-  "images": null,
+  "images": {
+    "uid": "img-uid-1797010884934.png"
+  },
   "prod": null,
   "texts": {
     "hours": "সকাল ৯টা থেকে রাত ১০টা",
