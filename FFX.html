@@ -1005,10 +1005,10 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
     <div class="pv-head"><span class="n">1</span><h2>Select Recharge</h2></div>
     <div class="pv-body">
       <div class="pk-grid" id="pkGrid">
-        <button type="button" class="pk" data-name="200 FF LIKE" data-price="30"><span>200 FF LIKE- প্রতিদিন ১ আইডিতে ১বার</span><b>BDT 30</b></button>
-        <button type="button" class="pk" data-name="3000 FF LIKE" data-price="450"><span>3000 FF LIKE- 15 দিন এ পাবেন</span><b>BDT 450</b></button>
-        <button type="button" class="pk" data-name="6000 FF LIKE" data-price="900"><span>6000 FF LIKE- 30 দিন এ পাবেন</span><b>BDT 900</b></button>
-        <button type="button" class="pk" data-name="12000 FF LIKE" data-price="1800"><span>12000 FF LIKE- 60 দিন এ পাবেন</span><b>BDT 1800</b></button>
+        <button type="button" class="pk" data-name="200 FF LIKE" data-price="35"><span>200 FF LIKE- প্রতিদিন ১ আইডিতে ১বার</span><b>BDT 35</b></button>
+        <button type="button" class="pk" data-name="3000 FF LIKE" data-price="455"><span>3000 FF LIKE- 15 দিন এ পাবেন</span><b>BDT 455</b></button>
+        <button type="button" class="pk" data-name="6000 FF LIKE" data-price="917"><span>6000 FF LIKE- 30 দিন এ পাবেন</span><b>BDT 917</b></button>
+        <button type="button" class="pk" data-name="12000 FF LIKE" data-price="1805"><span>12000 FF LIKE- 60 দিন এ পাবেন</span><b>BDT 1805</b></button>
       </div>
     </div>
   </section>
@@ -2408,17 +2408,12 @@ setInterval(fetchFreshAccountConfig, 15000);
     if(isLoggedIn()){warn.style.display='none';balRow.style.display='flex';buy.textContent='Buy Now';buy.href='#';}
     else{warn.style.display='flex';balRow.style.display='none';buy.textContent='Login';buy.href=LOGIN_URL;}
   }
-  function loadBalance(){
-    if(!isLoggedIn()){BALANCE=0;upd();return Promise.resolve();}
-    if(!window.AuraAuth||!window.AuraAuth.refreshWallet)return Promise.resolve();
-    return window.AuraAuth.refreshWallet().then(function(r){BALANCE=Number(r.balance)||0;upd();})
-      .catch(function(e){toast(e.message||'Wallet balance লোড হয়নি');});
-  }
-  window.addEventListener('aura-auth-ready',function(){loadBalance();});
+  window.addEventListener('aura-auth-ready',upd);
   var balRow=document.getElementById('uidBalRow'), rf=document.getElementById('uidRf');
   rf.onclick=function(){
     rf.classList.remove('spin'); void rf.offsetWidth; rf.classList.add('spin');
-    loadBalance();
+    // TODO: এখানে ব্যাকএন্ড থেকে ব্যালেন্স আনুন, তারপর BALANCE সেট করে upd() কল করুন
+    upd();
   };
   var how=document.getElementById('uidHow');
   how.onclick=function(e){ if(HOWTO_URL==='#') e.preventDefault(); };
@@ -2497,17 +2492,12 @@ setInterval(fetchFreshAccountConfig, 15000);
     if(isLoggedIn()){warn.style.display='none';balRow.style.display='flex';buy.textContent='Buy Now';buy.href='#';}
     else{warn.style.display='flex';balRow.style.display='none';buy.textContent='Login';buy.href=LOGIN_URL;}
   }
-  function loadBalance(){
-    if(!isLoggedIn()){BALANCE=0;upd();return Promise.resolve();}
-    if(!window.AuraAuth||!window.AuraAuth.refreshWallet)return Promise.resolve();
-    return window.AuraAuth.refreshWallet().then(function(r){BALANCE=Number(r.balance)||0;upd();})
-      .catch(function(e){toast(e.message||'Wallet balance লোড হয়নি');});
-  }
-  window.addEventListener('aura-auth-ready',function(){loadBalance();});
+  window.addEventListener('aura-auth-ready',upd);
   var balRow=document.getElementById('wmBalRow'), rf=document.getElementById('wmRf');
   rf.onclick=function(){
     rf.classList.remove('spin'); void rf.offsetWidth; rf.classList.add('spin');
-    loadBalance();
+    // TODO: এখানে ব্যাকএন্ড থেকে ব্যালেন্স আনুন, তারপর BALANCE সেট করে upd() কল করুন
+    upd();
   };
   var how=document.getElementById('wmHow');
   how.onclick=function(e){ if(HOWTO_URL==='#') e.preventDefault(); };
@@ -2586,17 +2576,12 @@ setInterval(fetchFreshAccountConfig, 15000);
     if(isLoggedIn()){warn.style.display='none';balRow.style.display='flex';buy.textContent='Buy Now';buy.href='#';}
     else{warn.style.display='flex';balRow.style.display='none';buy.textContent='Login';buy.href=LOGIN_URL;}
   }
-  function loadBalance(){
-    if(!isLoggedIn()){BALANCE=0;upd();return Promise.resolve();}
-    if(!window.AuraAuth||!window.AuraAuth.refreshWallet)return Promise.resolve();
-    return window.AuraAuth.refreshWallet().then(function(r){BALANCE=Number(r.balance)||0;upd();})
-      .catch(function(e){toast(e.message||'Wallet balance লোড হয়নি');});
-  }
-  window.addEventListener('aura-auth-ready',function(){loadBalance();});
+  window.addEventListener('aura-auth-ready',upd);
   var balRow=document.getElementById('wlBalRow'), rf=document.getElementById('wlRf');
   rf.onclick=function(){
     rf.classList.remove('spin'); void rf.offsetWidth; rf.classList.add('spin');
-    loadBalance();
+    // TODO: এখানে ব্যাকএন্ড থেকে ব্যালেন্স আনুন, তারপর BALANCE সেট করে upd() কল করুন
+    upd();
   };
   var how=document.getElementById('wlHow');
   how.onclick=function(e){ if(HOWTO_URL==='#') e.preventDefault(); };
@@ -2675,17 +2660,12 @@ setInterval(fetchFreshAccountConfig, 15000);
     if(isLoggedIn()){warn.style.display='none';balRow.style.display='flex';buy.textContent='Buy Now';buy.href='#';}
     else{warn.style.display='flex';balRow.style.display='none';buy.textContent='Login';buy.href=LOGIN_URL;}
   }
-  function loadBalance(){
-    if(!isLoggedIn()){BALANCE=0;upd();return Promise.resolve();}
-    if(!window.AuraAuth||!window.AuraAuth.refreshWallet)return Promise.resolve();
-    return window.AuraAuth.refreshWallet().then(function(r){BALANCE=Number(r.balance)||0;upd();})
-      .catch(function(e){toast(e.message||'Wallet balance লোড হয়নি');});
-  }
-  window.addEventListener('aura-auth-ready',function(){loadBalance();});
+  window.addEventListener('aura-auth-ready',upd);
   var balRow=document.getElementById('luBalRow'), rf=document.getElementById('luRf');
   rf.onclick=function(){
     rf.classList.remove('spin'); void rf.offsetWidth; rf.classList.add('spin');
-    loadBalance();
+    // TODO: এখানে ব্যাকএন্ড থেকে ব্যালেন্স আনুন, তারপর BALANCE সেট করে upd() কল করুন
+    upd();
   };
   var how=document.getElementById('luHow');
   how.onclick=function(e){ if(HOWTO_URL==='#') e.preventDefault(); };
@@ -2764,17 +2744,12 @@ setInterval(fetchFreshAccountConfig, 15000);
     if(isLoggedIn()){warn.style.display='none';balRow.style.display='flex';buy.textContent='Buy Now';buy.href='#';}
     else{warn.style.display='flex';balRow.style.display='none';buy.textContent='Login';buy.href=LOGIN_URL;}
   }
-  function loadBalance(){
-    if(!isLoggedIn()){BALANCE=0;upd();return Promise.resolve();}
-    if(!window.AuraAuth||!window.AuraAuth.refreshWallet)return Promise.resolve();
-    return window.AuraAuth.refreshWallet().then(function(r){BALANCE=Number(r.balance)||0;upd();})
-      .catch(function(e){toast(e.message||'Wallet balance লোড হয়নি');});
-  }
-  window.addEventListener('aura-auth-ready',function(){loadBalance();});
+  window.addEventListener('aura-auth-ready',upd);
   var balRow=document.getElementById('inBalRow'), rf=document.getElementById('inRf');
   rf.onclick=function(){
     rf.classList.remove('spin'); void rf.offsetWidth; rf.classList.add('spin');
-    loadBalance();
+    // TODO: এখানে ব্যাকএন্ড থেকে ব্যালেন্স আনুন, তারপর BALANCE সেট করে upd() কল করুন
+    upd();
   };
   var how=document.getElementById('inHow');
   how.onclick=function(e){ if(HOWTO_URL==='#') e.preventDefault(); };
@@ -3535,8 +3510,7 @@ setInterval(fetchFreshAccountConfig, 15000);
   s.onerror=function(){$('aaGoogleNote').textContent='Google Login লোড হয়নি। পরে চেষ্টা করুন।';};
   document.head.appendChild(s);
  }
- window.AuraAuth={open:open,close:close,isLoggedIn:function(){return !!user;},getUser:function(){return user;},requireLogin:function(cb){if(user)return true;open(cb);return false;},refreshWallet:function(){return api('/api/wallet');},refresh:function(){return api('/api/auth/me').then(function(r){profile(r.user);return r.user;});}};
- window.onRefreshBalance=function(){return window.AuraAuth.refresh().then(function(){toast('Wallet balance আপডেট হয়েছে');}).catch(function(e){toast(e.message||'Wallet balance আপডেট হয়নি');});};
+ window.AuraAuth={open:open,close:close,isLoggedIn:function(){return !!user;},getUser:function(){return user;},requireLogin:function(cb){if(user)return true;open(cb);return false;}};
  api('/api/auth/config').then(function(c){initGoogle(c.googleClientId||'');}).catch(function(){initGoogle('');});
  api('/api/auth/me').then(function(r){
   profile(r.user);
@@ -3683,7 +3657,7 @@ setInterval(fetchFreshAccountConfig, 15000);
   if(!customerLoggedIn()){window.AuraAuth.open();return;}
   busy=true;var btn=this;btn.disabled=true;
   api('/api/wallet/purchase',{product:current.product,packageName:current.packageName,playerId:current.playerId})
-   .then(function(r){close();toast('Wallet থেকে অর্ডার হয়েছে · Order ID: '+r.order.id);if(window.AuraAuth&&window.AuraAuth.refresh)window.AuraAuth.refresh();})
+   .then(function(r){close();toast('Wallet থেকে অর্ডার হয়েছে · Order ID: '+r.order.id);api('/api/auth/me').then(function(x){if(x.user){user=x.user;profile(user);}});})
    .catch(function(e){toast(e.message);})
    .finally(function(){busy=false;btn.disabled=false;});
  };

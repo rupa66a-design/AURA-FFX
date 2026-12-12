@@ -93,10 +93,19 @@ async function verifyGoogleCredential(credential){
   if(!GOOGLE_CLIENT_ID||d.aud!==GOOGLE_CLIENT_ID||d.email_verified!=='true'||!d.sub||!d.email)throw new Error('Google account যাচাই ব্যর্থ');
   return d;
 }
+function normalizePackageName(value){
+  return String(value == null ? '' : value)
+    .normalize('NFKC')
+    .replace(/[\\s\\u200B-\\u200D\\uFEFF]+/g, '')
+    .trim()
+    .toLocaleLowerCase('en');
+}
 function packagePrice(product,name){
-  const p=PRODUCTS.find(x=>x.key===product);if(!p||!p.grid)throw new Error('প্রোডাক্ট সঠিক নয়');
-  const d=getDefaults()[product]||{};const c=(config.prod||{})[product]||{};const list=c.packages||d.packages||[];
-  const found=list.find(x=>String(x.name)===String(name)||String(x.label)===String(name));if(!found)throw new Error('প্যাকেজ পাওয়া যায়নি');
+  const p=PRODUCTS.find(x=>x.key===String(product).trim());if(!p||!p.grid)throw new Error('প্রোডাক্ট সঠিক নয়');
+  const d=getDefaults()[p.key]||{};const c=(config.prod||{})[p.key]||{};const list=c.packages||d.packages||[];
+  const requested=normalizePackageName(name);
+  const found=list.find(x=>normalizePackageName(x.name)===requested||normalizePackageName(x.label)===requested);
+  if(!found)throw new Error('প্যাকেজ পাওয়া যায়নি: '+String(name));
   const price=Number(found.price);if(!Number.isFinite(price)||price<=0)throw new Error('প্যাকেজের দাম সঠিক নয়');return {name:found.name||found.label,price};
 }
 
