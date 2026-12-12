@@ -21,86 +21,6 @@ const CONFIG_FILE = path.join(DATA_DIR, 'config.json');
 const SESSION_MS = 12 * 60 * 60 * 1000;
 const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
 
-// Customer accounts, wallet and manual deposits (PostgreSQL)
-const DATABASE_URL = process.env.DATABASE_URL || '';
-const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || process.env['GOOGLE-ID'] || process.env.GOOGLE_ID || '';
-const SESSION_SECRET = process.env.AUTH_SESSION_SECRET || '';
-const BKASH_NUMBER = process.env.BKASH_NUMBER || '';
-const NAGAD_NUMBER = process.env.NAGAD_NUMBER || '';
-let pool = null;
-if (DATABASE_URL) {
-  const { Pool } = require('pg');
-  pool = new Pool({ connectionString: DATABASE_URL, ssl: /localhost|127\.0\.0\.1/.test(DATABASE_URL) ? false : { rejectUnauthorized: false }, max: 5, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000 });
-}
-function dbRequired(){ if(!pool) throw new Error('DATABASE_URL সেট করা নেই'); }
-async function getPaymentSettings(){
-  if(!pool) return {bkash:BKASH_NUMBER,nagad:NAGAD_NUMBER};
-  const q=await pool.query('SELECT bkash_number,nagad_number FROM aura_payment_settings WHERE id=1');
-  const row=q.rows[0]||{};
-  return {bkash:row.bkash_number||'',nagad:row.nagad_number||''};
-}
-async function initCustomerDb(){
-  if(!pool) return;
-  await pool.query(`CREATE TABLE IF NOT EXISTS aura_users (
-    id BIGSERIAL PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT NOT NULL,
-    password_hash TEXT, google_sub TEXT UNIQUE, avatar TEXT, balance NUMERIC(12,2) NOT NULL DEFAULT 0,
-    support_pin TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-  );
-  CREATE TABLE IF NOT EXISTS aura_sessions (
-    token_hash TEXT PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES aura_users(id) ON DELETE CASCADE,
-    expires_at TIMESTAMPTZ NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-  );
-  CREATE TABLE IF NOT EXISTS aura_deposits (
-    id BIGSERIAL PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES aura_users(id), method TEXT NOT NULL CHECK(method IN ('bkash','nagad')),
-    amount NUMERIC(12,2) NOT NULL CHECK(amount >= 10), trx_id TEXT UNIQUE NOT NULL,
-    status TEXT NOT NULL DEFAULT 'Pending' CHECK(status IN ('Pending','Approved','Rejected')),
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), reviewed_at TIMESTAMPTZ, reviewed_by TEXT
-  );
-  CREATE TABLE IF NOT EXISTS aura_orders (
-    id BIGSERIAL PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES aura_users(id), product TEXT NOT NULL,
-    package_name TEXT NOT NULL, player_id TEXT NOT NULL, amount NUMERIC(12,2) NOT NULL,
-    method TEXT NOT NULL, trx_id TEXT UNIQUE, status TEXT NOT NULL DEFAULT 'Pending',
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-  );
-  CREATE TABLE IF NOT EXISTS aura_trx_claims (trx_id TEXT PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES aura_users(id), source TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
-  CREATE TABLE IF NOT EXISTS aura_wallet_ledger (
-    id BIGSERIAL PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES aura_users(id), kind TEXT NOT NULL,
-    amount NUMERIC(12,2) NOT NULL, reference TEXT NOT NULL UNIQUE, note TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-  );
-  CREATE TABLE IF NOT EXISTS aura_payment_settings (id SMALLINT PRIMARY KEY CHECK (id=1), bkash_number TEXT NOT NULL DEFAULT '', nagad_number TEXT NOT NULL DEFAULT '', updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
-  CREATE INDEX IF NOT EXISTS aura_deposits_status_idx ON aura_deposits(status,created_at DESC);
-  CREATE INDEX IF NOT EXISTS aura_orders_user_idx ON aura_orders(user_id,created_at DESC);`);
-  await pool.query('INSERT INTO aura_payment_settings(id,bkash_number,nagad_number) VALUES(1,$1,$2) ON CONFLICT(id) DO NOTHING',[BKASH_NUMBER,NAGAD_NUMBER]);
-}
-function cookieValue(req,name){ const h=req.headers.cookie||''; const m=h.match(new RegExp('(?:^|;\\s*)'+name+'=([^;]+)')); return m?decodeURIComponent(m[1]):''; }
-function hashToken(t){return crypto.createHash('sha256').update(t).digest('hex');}
-function setCustomerCookie(res,token){res.setHeader('Set-Cookie','aura_session='+encodeURIComponent(token)+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000');}
-function clearCustomerCookie(res){res.setHeader('Set-Cookie','aura_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');}
-function hashPassword(password,salt){return new Promise((resolve,reject)=>crypto.scrypt(password,salt,64,(e,b)=>e?reject(e):resolve(b.toString('hex'))));}
-async function makePasswordHash(password){const salt=crypto.randomBytes(16).toString('hex');return salt+':'+await hashPassword(password,salt);}
-async function verifyPassword(password,stored){if(!stored||!stored.includes(':'))return false;const [salt,hex]=stored.split(':');const actual=Buffer.from(await hashPassword(password,salt),'hex'),expected=Buffer.from(hex,'hex');return actual.length===expected.length&&crypto.timingSafeEqual(actual,expected);}
-function publicUser(row,orders){return {id:row.id,name:row.name,email:row.email,avatar:row.avatar||'',verified:!!row.google_sub,balance:Number(row.balance||0),supportPin:row.support_pin,orders:Number(orders||0),codes:0};}
-async function currentCustomer(req){
-  if(!pool)return null; const raw=cookieValue(req,'aura_session'); if(!raw)return null;
-  const q=await pool.query('SELECT u.*, (SELECT COUNT(*) FROM aura_orders o WHERE o.user_id=u.id) AS orders FROM aura_sessions s JOIN aura_users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>NOW()', [hashToken(raw)]);
-  return q.rows[0]||null;
-}
-async function requireCustomer(req,res){const u=await currentCustomer(req);if(!u){sendJson(res,401,{error:'আগে Login করুন'});return null;}return u;}
-async function createCustomerSession(res,userId){const token=crypto.randomBytes(32).toString('hex');await pool.query('INSERT INTO aura_sessions(token_hash,user_id,expires_at) VALUES($1,$2,NOW()+INTERVAL \'30 days\')',[hashToken(token),userId]);setCustomerCookie(res,token);}
-async function verifyGoogleCredential(credential){
-  const url='https://oauth2.googleapis.com/tokeninfo?id_token='+encodeURIComponent(credential);
-  const r=await fetch(url);if(!r.ok)throw new Error('Google token যাচাই করা যায়নি');const d=await r.json();
-  if(!GOOGLE_CLIENT_ID||d.aud!==GOOGLE_CLIENT_ID||d.email_verified!=='true'||!d.sub||!d.email)throw new Error('Google account যাচাই ব্যর্থ');
-  return d;
-}
-function packagePrice(product,name){
-  const p=PRODUCTS.find(x=>x.key===product);if(!p||!p.grid)throw new Error('প্রোডাক্ট সঠিক নয়');
-  const d=getDefaults()[product]||{};const c=(config.prod||{})[product]||{};const list=c.packages||d.packages||[];
-  const found=list.find(x=>String(x.name)===String(name)||String(x.label)===String(name));if(!found)throw new Error('প্যাকেজ পাওয়া যায়নি');
-  const price=Number(found.price);if(!Number.isFinite(price)||price<=0)throw new Error('প্যাকেজের দাম সঠিক নয়');return {name:found.name||found.label,price};
-}
-
-
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
@@ -443,7 +363,7 @@ async function commit(next, msg, add, del) {
   });
 }
 
-let ready = Promise.all([initStorage(), initCustomerDb()]);
+let ready = initStorage();
 
 function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -463,7 +383,7 @@ function parseDefaults(html) {
   const out = {};
   PRODUCTS.forEach(function (p) {
     const d = { name: '', title: '', pill: '', packages: [], rules: [] };
-    const cm = html.match(new RegExp('data-open="' + p.hash + '"[^>]*>[\s\\S]*?<p>([\s\\S]*?)</p>'));
+    const cm = html.match(new RegExp('data-open="' + p.hash + '"[^>]*>[\\s\\S]*?<p>([\\s\\S]*?)</p>'));
     if (cm) d.name = unesc(stripTags(cm[1])).trim();
     const s = html.indexOf('<main class="wrap" id="' + p.view + '"');
     const e = s < 0 ? -1 : html.indexOf('</main>', s);
@@ -471,7 +391,7 @@ function parseDefaults(html) {
       const seg = html.slice(s, e);
       let m = seg.match(/<h1>([\s\S]*?)<\/h1>/); if (m) d.title = unesc(stripTags(m[1])).trim();
       m = seg.match(/<span class="pv-pill">(?:<svg[\s\S]*?<\/svg>)?([\s\S]*?)<\/span>/); if (m) d.pill = unesc(m[1]).trim();
-      const gm = p.grid && seg.match(new RegExp('<div class="pk-grid" id="' + p.grid + '">([\s\\S]*?)</div>'));
+      const gm = p.grid && seg.match(new RegExp('<div class="pk-grid" id="' + p.grid + '">([\\s\\S]*?)</div>'));
       if (gm) {
         const re = /<button[^>]*class="pk"[^>]*data-name="([^"]*)"[^>]*data-price="([^"]*)"[^>]*>\s*<span>([\s\S]*?)<\/span>/g; let b;
         while ((b = re.exec(gm[1]))) d.packages.push({ label: unesc(b[3]).trim(), name: unesc(b[1]), price: Number(b[2]) });
@@ -498,14 +418,14 @@ function applyProducts(html) {
   PRODUCTS.forEach(function (p) {
     const c = P[p.key];
     if (!c) return;
-    if (c.name) html = html.replace(new RegExp('(data-open="' + p.hash + '"[^>]*>[\s\\S]*?<p>)[\s\\S]*?(</p>)'), function (m, a, b) { return a + esc(c.name) + b; });
+    if (c.name) html = html.replace(new RegExp('(data-open="' + p.hash + '"[^>]*>[\\s\\S]*?<p>)[\\s\\S]*?(</p>)'), function (m, a, b) { return a + esc(c.name) + b; });
     const s = html.indexOf('<main class="wrap" id="' + p.view + '"');
     const e = s < 0 ? -1 : html.indexOf('</main>', s);
     if (s < 0 || e < 0) return;
     let seg = html.slice(s, e);
     if (c.title) seg = seg.replace(/(<h1>)[\s\S]*?(<\/h1>)/, function (m, a, b) { return a + esc(c.title) + b; });
     if (c.pill) seg = seg.replace(/(<span class="pv-pill">(?:<svg[\s\S]*?<\/svg>)?)[\s\S]*?(<\/span>)/, function (m, a, b) { return a + esc(c.pill) + b; });
-    if (c.packages && p.grid) seg = seg.replace(new RegExp('(<div class="pk-grid" id="' + p.grid + '">)[\s\\S]*?(</div>)'), function (m, a, b) { return a + '\n' + packagesHtml(c.packages) + '\n      ' + b; });
+    if (c.packages && p.grid) seg = seg.replace(new RegExp('(<div class="pk-grid" id="' + p.grid + '">)[\\s\\S]*?(</div>)'), function (m, a, b) { return a + '\n' + packagesHtml(c.packages) + '\n      ' + b; });
     if (c.rules) seg = seg.replace(/(<ul class="rl">)[\s\S]*?(<\/ul>)/, function (m, a, b) { return a + '\n' + c.rules.map(function (r) { return '        <li>' + esc(r) + '</li>'; }).join('\n') + '\n      ' + b; });
     html = html.slice(0, s) + seg + html.slice(e);
   });
@@ -726,58 +646,6 @@ function removeUpload(name) {
 
 async function handleApi(req, res, pathname) {
   try {
-    if ((pathname.startsWith('/api/auth/') && pathname !== '/api/auth/config') || pathname.startsWith('/api/wallet/') || pathname.startsWith('/api/deposits') || pathname.startsWith('/api/admin/deposits') || pathname.startsWith('/api/admin/orders') || pathname === '/api/admin/payments' || pathname === '/api/payments' || pathname.startsWith('/api/orders')) dbRequired();
-    if (req.method === 'GET' && pathname === '/api/auth/config') return sendJson(res,200,{googleClientId:GOOGLE_CLIENT_ID});
-    if (req.method === 'POST' && pathname === '/api/auth/register') {
-      const b=await readJson(req,8192), email=String(b.email||'').trim().toLowerCase(), name=String(b.name||'').trim().slice(0,80), password=String(b.password||'');
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!name||password.length<8||password.length>128)return sendJson(res,400,{error:'নাম, সঠিক Email এবং কমপক্ষে ৮ অক্ষরের Password দিন'});
-      const ph=await makePasswordHash(password),pin=String(crypto.randomInt(1000000,9999999));
-      const q=await pool.query('INSERT INTO aura_users(email,name,password_hash,support_pin) VALUES($1,$2,$3,$4) RETURNING *',[email,name,ph,pin]);
-      await createCustomerSession(res,q.rows[0].id);return sendJson(res,201,{user:publicUser(q.rows[0],0)});
-    }
-    if (req.method === 'POST' && pathname === '/api/auth/login') {
-      const b=await readJson(req,8192),email=String(b.email||'').trim().toLowerCase(),password=String(b.password||'');
-      const q=await pool.query('SELECT * FROM aura_users WHERE email=$1',[email]);if(!q.rows[0]||!await verifyPassword(password,q.rows[0].password_hash))return sendJson(res,401,{error:'Email অথবা Password ভুল'});
-      await createCustomerSession(res,q.rows[0].id);return sendJson(res,200,{user:publicUser(q.rows[0],0)});
-    }
-    if (req.method === 'POST' && pathname === '/api/auth/google') {
-      const b=await readJson(req,16384),g=await verifyGoogleCredential(String(b.credential||''));
-      let q=await pool.query('SELECT * FROM aura_users WHERE google_sub=$1 OR email=$2 LIMIT 1',[g.sub,String(g.email).toLowerCase()]);let u=q.rows[0];
-      if(u){if(!u.google_sub){q=await pool.query('UPDATE aura_users SET google_sub=$1,avatar=COALESCE($2,avatar) WHERE id=$3 RETURNING *',[g.sub,g.picture||null,u.id]);u=q.rows[0];}}
-      else {q=await pool.query('INSERT INTO aura_users(email,name,google_sub,avatar,support_pin) VALUES($1,$2,$3,$4,$5) RETURNING *',[String(g.email).toLowerCase(),String(g.name||g.email).slice(0,80),g.sub,g.picture||null,String(crypto.randomInt(1000000,9999999))]);u=q.rows[0];}
-      await createCustomerSession(res,u.id);return sendJson(res,200,{user:publicUser(u,0)});
-    }
-    if (req.method === 'GET' && pathname === '/api/auth/me') {const u=await currentCustomer(req);if(!u)return sendJson(res,200,{user:null});return sendJson(res,200,{user:publicUser(u,u.orders)});}
-    if (req.method === 'POST' && pathname === '/api/auth/logout') {const raw=cookieValue(req,'aura_session');if(raw)await pool.query('DELETE FROM aura_sessions WHERE token_hash=$1',[hashToken(raw)]);clearCustomerCookie(res);return sendJson(res,200,{ok:true});}
-    if (req.method === 'GET' && pathname === '/api/payments') {const p=await getPaymentSettings();return sendJson(res,200,{methods:[p.bkash?{id:'bkash',name:'bKash',number:p.bkash}:null,p.nagad?{id:'nagad',name:'Nagad',number:p.nagad}:null].filter(Boolean)});}
-    if (req.method === 'GET' && pathname === '/api/wallet') {const u=await requireCustomer(req,res);if(!u)return;return sendJson(res,200,{balance:Number(u.balance),user:publicUser(u,u.orders)});}
-    if (req.method === 'POST' && pathname === '/api/deposits') {
-      const u=await requireCustomer(req,res);if(!u)return;const b=await readJson(req,8192),method=String(b.method||''),amount=Number(b.amount),trx=String(b.trxId||'').trim();
-      if(!['bkash','nagad'].includes(method)||!Number.isFinite(amount)||amount<10||amount>100000||!/^.{5,80}$/.test(trx))return sendJson(res,400,{error:'Payment method, কমপক্ষে ১০ টাকা এবং সঠিক Transaction ID দিন'});
-      const pay=await getPaymentSettings();if((method==='bkash'&&!pay.bkash)||(method==='nagad'&&!pay.nagad))return sendJson(res,400,{error:'এই পেমেন্ট মাধ্যমটি এখন চালু নেই'});
-      const client=await pool.connect();try{await client.query('BEGIN');await client.query('INSERT INTO aura_trx_claims(trx_id,user_id,source) VALUES($1,$2,$3)',[trx,u.id,'deposit']);const q=await client.query('INSERT INTO aura_deposits(user_id,method,amount,trx_id) VALUES($1,$2,$3,$4) RETURNING id,status',[u.id,method,amount,trx]);await client.query('COMMIT');return sendJson(res,201,{deposit:q.rows[0],message:'Deposit অনুরোধ জমা হয়েছে; Admin যাচাই করবেন'});}catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
-    }
-    if (req.method === 'GET' && pathname === '/api/deposits') {const u=await requireCustomer(req,res);if(!u)return;const q=await pool.query('SELECT id,method,amount,trx_id,status,created_at FROM aura_deposits WHERE user_id=$1 ORDER BY id DESC LIMIT 50',[u.id]);return sendJson(res,200,{deposits:q.rows});}
-    if (req.method === 'GET' && pathname === '/api/orders') {const u=await requireCustomer(req,res);if(!u)return;const q=await pool.query('SELECT id,product,package_name AS "packageName",player_id AS "playerId",amount,method,status,created_at FROM aura_orders WHERE user_id=$1 ORDER BY id DESC LIMIT 100',[u.id]);return sendJson(res,200,q.rows);}
-    if (req.method === 'POST' && pathname === '/api/orders') {
-      const u=await requireCustomer(req,res);if(!u)return;const b=await readJson(req,8192),price=packagePrice(String(b.product||''),String(b.packageName||''));
-      const method=String(b.method||''),trx=String(b.trxId||'').trim(),player=String(b.playerId||'').trim();
-      if(!['bkash','nagad'].includes(method)||!/^\d{6,20}$/.test(player)||Math.round(Number(b.amount)*100)!==Math.round(price.price*100)||!trx)return sendJson(res,400,{error:'অর্ডারের তথ্য সঠিক নয়'});
-      const pay=await getPaymentSettings();if((method==='bkash'&&!pay.bkash)||(method==='nagad'&&!pay.nagad))return sendJson(res,400,{error:'Payment method চালু নেই'});
-      const client=await pool.connect();try{await client.query('BEGIN');await client.query('INSERT INTO aura_trx_claims(trx_id,user_id,source) VALUES($1,$2,$3)',[trx,u.id,'order']);const q=await client.query('INSERT INTO aura_orders(user_id,product,package_name,player_id,amount,method,trx_id) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id,status',[u.id,b.product,price.name,player,price.price,method,trx]);await client.query('COMMIT');return sendJson(res,201,{order:q.rows[0]});}catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
-    }
-    if (req.method === 'POST' && pathname === '/api/wallet/purchase') {
-      const u=await requireCustomer(req,res);if(!u)return;const b=await readJson(req,8192),price=packagePrice(String(b.product||''),String(b.packageName||'')),player=String(b.playerId||'').trim();
-      if(!/^\d{6,20}$/.test(player))return sendJson(res,400,{error:'সঠিক Player ID দিন'});
-      const client=await pool.connect();try{await client.query('BEGIN');const lock=await client.query('SELECT balance FROM aura_users WHERE id=$1 FOR UPDATE',[u.id]);if(Number(lock.rows[0].balance)<price.price){await client.query('ROLLBACK');return sendJson(res,400,{error:'Wallet balance পর্যাপ্ত নয়; আগে Add Money করুন'});}const o=await client.query("INSERT INTO aura_orders(user_id,product,package_name,player_id,amount,method,status) VALUES($1,$2,$3,$4,$5,'wallet','Pending') RETURNING id,status",[u.id,b.product,price.name,player,price.price]);await client.query('UPDATE aura_users SET balance=balance-$1 WHERE id=$2',[price.price,u.id]);await client.query('INSERT INTO aura_wallet_ledger(user_id,kind,amount,reference,note) VALUES($1,\'debit\',$2,$3,$4)',[u.id,price.price,'order:'+o.rows[0].id,'Wallet package purchase']);await client.query('COMMIT');return sendJson(res,201,{order:o.rows[0],balance:Number(lock.rows[0].balance)-price.price});}catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
-    }
-    if (req.method === 'GET' && pathname === '/api/admin/orders') {if(!isAuthed(req))return sendJson(res,401,{error:'Admin login করুন'});const q=await pool.query('SELECT o.id,u.name,u.email,o.product,o.package_name AS \"packageName\",o.player_id AS \"playerId\",o.amount,o.method,o.trx_id AS \"trxId\",o.status,o.created_at FROM aura_orders o JOIN aura_users u ON u.id=o.user_id ORDER BY CASE WHEN o.status=\'Pending\' THEN 0 ELSE 1 END,o.id DESC LIMIT 200');return sendJson(res,200,{orders:q.rows});}
-    const orderMatch=pathname.match(/^\/api\/admin\/orders\/(\d+)\/status$/);
-    if(req.method==='POST'&&orderMatch){if(!isAuthed(req))return sendJson(res,401,{error:'Admin login করুন'});const b=await readJson(req,4096),status=String(b.status||'');if(!['Approved','Rejected'].includes(status))return sendJson(res,400,{error:'Status সঠিক নয়'});const client=await pool.connect();try{await client.query('BEGIN');const q=await client.query("SELECT * FROM aura_orders WHERE id=$1 FOR UPDATE",[orderMatch[1]]);if(!q.rows[0]||q.rows[0].status!=='Pending'){await client.query('ROLLBACK');return sendJson(res,409,{error:'Order নেই অথবা আগে processed হয়েছে'});}await client.query('UPDATE aura_orders SET status=$1 WHERE id=$2',[status,orderMatch[1]]);if(status==='Rejected'&&q.rows[0].method==='wallet'){await client.query('UPDATE aura_users SET balance=balance+$1 WHERE id=$2',[q.rows[0].amount,q.rows[0].user_id]);await client.query('INSERT INTO aura_wallet_ledger(user_id,kind,amount,reference,note) VALUES($1,\'credit\',$2,$3,$4)',[q.rows[0].user_id,q.rows[0].amount,'refund:order:'+q.rows[0].id,'Rejected wallet order refund']);}await client.query('COMMIT');return sendJson(res,200,{order:{id:q.rows[0].id,status}});}catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}}
-    if (req.method === 'GET' && pathname === '/api/admin/deposits') {if(!isAuthed(req))return sendJson(res,401,{error:'Admin login করুন'});const q=await pool.query("SELECT d.id,u.name,u.email,d.method,d.amount,d.trx_id AS \"trxId\",d.status,d.created_at FROM aura_deposits d JOIN aura_users u ON u.id=d.user_id ORDER BY CASE WHEN d.status='Pending' THEN 0 ELSE 1 END,d.id DESC LIMIT 200");return sendJson(res,200,{deposits:q.rows});}
-    const depMatch=pathname.match(/^\/api\/admin\/deposits\/(\d+)$/);
-    if(req.method==='POST'&&depMatch){if(!isAuthed(req))return sendJson(res,401,{error:'Admin login করুন'});const b=await readJson(req,4096),status=String(b.status||'');if(!['Approved','Rejected'].includes(status))return sendJson(res,400,{error:'Status সঠিক নয়'});const client=await pool.connect();try{await client.query('BEGIN');const q=await client.query("SELECT * FROM aura_deposits WHERE id=$1 FOR UPDATE",[depMatch[1]]);if(!q.rows[0]||q.rows[0].status!=='Pending'){await client.query('ROLLBACK');return sendJson(res,409,{error:'Deposit পাওয়া যায়নি অথবা আগে Review হয়েছে'});}await client.query('UPDATE aura_deposits SET status=$1,reviewed_at=NOW(),reviewed_by=$2 WHERE id=$3',[status,'admin',depMatch[1]]);if(status==='Approved'){await client.query('UPDATE aura_users SET balance=balance+$1 WHERE id=$2',[q.rows[0].amount,q.rows[0].user_id]);await client.query('INSERT INTO aura_wallet_ledger(user_id,kind,amount,reference,note) VALUES($1,\'credit\',$2,$3,$4)',[q.rows[0].user_id,q.rows[0].amount,'deposit:'+q.rows[0].id,'Manual deposit approved']);}await client.query('COMMIT');return sendJson(res,200,{ok:true,status});}catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}}
-
     if (req.method === 'POST' && pathname === '/api/admin/login') {
       if (!ADMIN_PASSWORD) return sendJson(res, 503, { error: 'Render এ FFX-PASS সেট করা নেই। Environment এ FFX-PASS যোগ করে আবার Deploy করুন।' });
       const ip = clientIp(req);
@@ -796,20 +664,6 @@ async function handleApi(req, res, pathname) {
 
     if (!pathname.startsWith('/api/admin/')) return sendJson(res, 404, { error: 'Not found' });
     if (!isAuthed(req)) return sendJson(res, 401, { error: 'লগইন করুন' });
-
-    if (req.method === 'GET' && pathname === '/api/admin/payments') {
-      const p=await getPaymentSettings();
-      return sendJson(res,200,{bkash:p.bkash,nagad:p.nagad});
-    }
-    if (req.method === 'POST' && pathname === '/api/admin/payments') {
-      const b=await readJson(req,4096);
-      const bkash=String(b.bkash||'').trim().replace(/[\s-]/g,'');
-      const nagad=String(b.nagad||'').trim().replace(/[\s-]/g,'');
-      const valid=v=>!v||/^\+?[0-9]{8,16}$/.test(v);
-      if(!valid(bkash)||!valid(nagad))return sendJson(res,400,{error:'সঠিক bKash/Nagad নম্বর দিন (৮–১৬ ডিজিট)'});
-      await pool.query('INSERT INTO aura_payment_settings(id,bkash_number,nagad_number,updated_at) VALUES(1,$1,$2,NOW()) ON CONFLICT(id) DO UPDATE SET bkash_number=EXCLUDED.bkash_number,nagad_number=EXCLUDED.nagad_number,updated_at=NOW()',[bkash,nagad]);
-      return sendJson(res,200,{ok:true,bkash,nagad,message:'পেমেন্ট নম্বর সংরক্ষণ হয়েছে'});
-    }
 
     if (req.method === 'GET' && pathname === '/api/admin/config') {
       return sendJson(res, 200, currentView());
@@ -956,7 +810,6 @@ async function handleApi(req, res, pathname) {
 
     return sendJson(res, 404, { error: 'Not found' });
   } catch (e) {
-    if (e && e.code === '23505') return sendJson(res, 409, { error: 'এই Transaction ID আগে ব্যবহার হয়েছে' });
     if (e && e.message === 'too_large') return sendJson(res, 413, { error: 'ডাটা অনেক বড়' });
     if (e && e.message === 'bad_json') return sendJson(res, 400, { error: 'ভুল ডাটা' });
     return sendJson(res, 400, { error: (e && e.message) || 'কিছু একটা সমস্যা হয়েছে' });
@@ -1058,6 +911,5 @@ function serveFile(filePath, res, cache) {
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Server running on port ${PORT}`);
   if (!ADMIN_PASSWORD) console.log('⚠️  FFX-PASS সেট করা নেই — /admin লগইন বন্ধ থাকবে');
-  if (!DATABASE_URL) console.log('⚠️ DATABASE_URL সেট করা নেই — customer auth/wallet বন্ধ');
   console.log(USE_GH ? 'Storage: GitHub (' + (GH_REPO || '?') + ' @ ' + GH_BRANCH + ')' : 'Storage: লোকাল (FFX-G সেট করা নেই)');
 });
