@@ -94,19 +94,26 @@ async function verifyGoogleCredential(credential){
   return d;
 }
 function normalizePackageName(value){
-  return String(value == null ? '' : value)
-    .normalize('NFKC')
-    .replace(/[\\s\\u200B-\\u200D\\uFEFF]+/g, '')
-    .trim()
-    .toLocaleLowerCase('en');
+  return String(value==null?'':value).normalize('NFKC').replace(/[\s\u00a0]+/g,' ').trim().toLocaleLowerCase();
 }
 function packagePrice(product,name){
-  const p=PRODUCTS.find(x=>x.key===String(product).trim());if(!p||!p.grid)throw new Error('প্রোডাক্ট সঠিক নয়');
-  const d=getDefaults()[p.key]||{};const c=(config.prod||{})[p.key]||{};const list=c.packages||d.packages||[];
-  const requested=normalizePackageName(name);
-  const found=list.find(x=>normalizePackageName(x.name)===requested||normalizePackageName(x.label)===requested);
-  if(!found)throw new Error('প্যাকেজ পাওয়া যায়নি: '+String(name));
-  const price=Number(found.price);if(!Number.isFinite(price)||price<=0)throw new Error('প্যাকেজের দাম সঠিক নয়');return {name:found.name||found.label,price};
+  const p=PRODUCTS.find(x=>x.key===String(product));
+  if(!p||!p.grid)throw new Error('প্রোডাক্ট সঠিক নয়');
+  const defaults=getDefaults()[p.key]||{};
+  const custom=((config&&config.prod)||{})[p.key]||{};
+  // An empty/old custom package array must not hide the packages in FFX.html.
+  const customList=Array.isArray(custom.packages)?custom.packages:[];
+  const defaultList=Array.isArray(defaults.packages)?defaults.packages:[];
+  const list=customList.length?customList:defaultList;
+  const wanted=normalizePackageName(name);
+  const found=list.find(function(item){
+    if(!item||typeof item!=='object')return false;
+    return [item.name,item.label,item.title,item.id].some(function(v){return normalizePackageName(v)===wanted;});
+  });
+  if(!found)throw new Error('প্যাকেজ পাওয়া যায়নি — প্যাকেজটি আবার সিলেক্ট করুন');
+  const price=Number(found.price);
+  if(!Number.isFinite(price)||price<=0)throw new Error('প্যাকেজের দাম সঠিক নয়');
+  return {name:String(found.name||found.label||found.title||name).trim(),price:Math.round(price*100)/100};
 }
 
 
@@ -776,9 +783,30 @@ async function handleApi(req, res, pathname) {
       const client=await pool.connect();try{await client.query('BEGIN');await client.query('INSERT INTO aura_trx_claims(trx_id,user_id,source) VALUES($1,$2,$3)',[trx,u.id,'order']);const q=await client.query('INSERT INTO aura_orders(user_id,product,package_name,player_id,amount,method,trx_id) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id,status',[u.id,b.product,price.name,player,price.price,method,trx]);await client.query('COMMIT');return sendJson(res,201,{order:q.rows[0]});}catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
     }
     if (req.method === 'POST' && pathname === '/api/wallet/purchase') {
-      const u=await requireCustomer(req,res);if(!u)return;const b=await readJson(req,8192),price=packagePrice(String(b.product||''),String(b.packageName||'')),player=String(b.playerId||'').trim();
+      const u=await requireCustomer(req,res);if(!u)return;
+      const b=await readJson(req,8192);
+      const product=String(b.product||'').trim();
+      const price=packagePrice(product,String(b.packageName||''));
+      const player=String(b.playerId||'').trim();
       if(!/^\d{6,20}$/.test(player))return sendJson(res,400,{error:'সঠিক Player ID দিন'});
-      const client=await pool.connect();try{await client.query('BEGIN');const lock=await client.query('SELECT balance FROM aura_users WHERE id=$1 FOR UPDATE',[u.id]);if(Number(lock.rows[0].balance)<price.price){await client.query('ROLLBACK');return sendJson(res,400,{error:'Wallet balance পর্যাপ্ত নয়; আগে Add Money করুন'});}const o=await client.query("INSERT INTO aura_orders(user_id,product,package_name,player_id,amount,method,status) VALUES($1,$2,$3,$4,$5,'wallet','Pending') RETURNING id,status",[u.id,b.product,price.name,player,price.price]);await client.query('UPDATE aura_users SET balance=balance-$1 WHERE id=$2',[price.price,u.id]);await client.query('INSERT INTO aura_wallet_ledger(user_id,kind,amount,reference,note) VALUES($1,\'debit\',$2,$3,$4)',[u.id,price.price,'order:'+o.rows[0].id,'Wallet package purchase']);await client.query('COMMIT');return sendJson(res,201,{order:o.rows[0],balance:Number(lock.rows[0].balance)-price.price});}catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
+      const client=await pool.connect();
+      try{
+        await client.query('BEGIN');
+        const lock=await client.query('SELECT balance FROM aura_users WHERE id=$1 FOR UPDATE',[u.id]);
+        if(!lock.rows[0]){await client.query('ROLLBACK');return sendJson(res,401,{error:'অ্যাকাউন্ট পাওয়া যায়নি; আবার Login করুন'});}
+        const balance=Math.round(Number(lock.rows[0].balance||0)*100)/100;
+        if(balance+0.000001<price.price){
+          await client.query('ROLLBACK');
+          return sendJson(res,400,{error:'Wallet balance পর্যাপ্ত নয়। প্রয়োজন ৳'+price.price.toFixed(2)+'; আপনার আছে ৳'+balance.toFixed(2)+'. আগে Add Money করুন।'});
+        }
+        // Insert order and debit in one transaction: no order is created on low balance.
+        const o=await client.query("INSERT INTO aura_orders(user_id,product,package_name,player_id,amount,method,status) VALUES($1,$2,$3,$4,$5,'wallet','Pending') RETURNING id,status",[u.id,product,price.name,player,price.price]);
+        const debit=await client.query('UPDATE aura_users SET balance=balance-$1 WHERE id=$2 AND balance >= $1 RETURNING balance',[price.price,u.id]);
+        if(!debit.rows[0])throw new Error('Wallet balance পর্যাপ্ত নয়; অর্ডার তৈরি করা হয়নি');
+        await client.query('INSERT INTO aura_wallet_ledger(user_id,kind,amount,reference,note) VALUES($1,\'debit\',$2,$3,$4)',[u.id,price.price,'order:'+o.rows[0].id,'Wallet package purchase']);
+        await client.query('COMMIT');
+        return sendJson(res,201,{order:o.rows[0],balance:Number(debit.rows[0].balance)});
+      }catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
     }
     if (req.method === 'GET' && pathname === '/api/admin/orders') {if(!isAuthed(req))return sendJson(res,401,{error:'Admin login করুন'});const q=await pool.query('SELECT o.id,u.name,u.email,o.product,o.package_name AS \"packageName\",o.player_id AS \"playerId\",o.amount,o.method,o.trx_id AS \"trxId\",o.status,o.created_at FROM aura_orders o JOIN aura_users u ON u.id=o.user_id ORDER BY CASE WHEN o.status=\'Pending\' THEN 0 ELSE 1 END,o.id DESC LIMIT 200');return sendJson(res,200,{orders:q.rows});}
     const orderMatch=pathname.match(/^\/api\/admin\/orders\/(\d+)\/status$/);
