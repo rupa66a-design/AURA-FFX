@@ -93,27 +93,30 @@ async function verifyGoogleCredential(credential){
   if(!GOOGLE_CLIENT_ID||d.aud!==GOOGLE_CLIENT_ID||d.email_verified!=='true'||!d.sub||!d.email)throw new Error('Google account যাচাই ব্যর্থ');
   return d;
 }
-function normalizePackageName(value){
-  return String(value==null?'':value).normalize('NFKC').replace(/[\s\u00a0]+/g,' ').trim().toLocaleLowerCase();
+function normalizePackageText(value){
+  return String(value==null?'':value).normalize('NFKC').toLocaleLowerCase('en')
+    .replace(/[\s\u200b\u200c\u200d\ufeff]+/g,'')
+    .replace(/[\-‐‑‒–—_.,:;()\[\]{}+\/\\]+/g,'');
 }
 function packagePrice(product,name){
-  const p=PRODUCTS.find(x=>x.key===String(product));
+  const productText=String(product==null?'':product).trim();
+  const p=PRODUCTS.find(x=>x.key===productText||x.hash===productText);
   if(!p||!p.grid)throw new Error('প্রোডাক্ট সঠিক নয়');
-  const defaults=getDefaults()[p.key]||{};
-  const custom=((config&&config.prod)||{})[p.key]||{};
-  // An empty/old custom package array must not hide the packages in FFX.html.
-  const customList=Array.isArray(custom.packages)?custom.packages:[];
-  const defaultList=Array.isArray(defaults.packages)?defaults.packages:[];
-  const list=customList.length?customList:defaultList;
-  const wanted=normalizePackageName(name);
-  const found=list.find(function(item){
-    if(!item||typeof item!=='object')return false;
-    return [item.name,item.label,item.title,item.id].some(function(v){return normalizePackageName(v)===wanted;});
+  const defs=getDefaults();
+  const d=defs[p.key]||{};
+  const c=(config.prod||{})[p.key]||{};
+  const list=Array.isArray(c.packages)&&c.packages.length?c.packages:(d.packages||[]);
+  const requested=String(name==null?'':name).trim();
+  const normalized=normalizePackageText(requested);
+  const found=list.find(x=>{
+    const n=normalizePackageText(x&&x.name);
+    const l=normalizePackageText(x&&x.label);
+    return requested!==''&&(String(x&&x.name||'').trim()===requested||String(x&&x.label||'').trim()===requested||normalized===n||normalized===l);
   });
-  if(!found)throw new Error('প্যাকেজ পাওয়া যায়নি — প্যাকেজটি আবার সিলেক্ট করুন');
+  if(!found)throw new Error('প্যাকেজ পাওয়া যায়নি: '+requested);
   const price=Number(found.price);
-  if(!Number.isFinite(price)||price<=0)throw new Error('প্যাকেজের দাম সঠিক নয়');
-  return {name:String(found.name||found.label||found.title||name).trim(),price:Math.round(price*100)/100};
+  if(!Number.isFinite(price)||price<=0)throw new Error('প্যাকেজের দাম সঠিক নয়');
+  return {name:found.name||found.label,price};
 }
 
 
@@ -479,7 +482,7 @@ function parseDefaults(html) {
   const out = {};
   PRODUCTS.forEach(function (p) {
     const d = { name: '', title: '', pill: '', packages: [], rules: [] };
-    const cm = html.match(new RegExp('data-open="' + p.hash + '"[^>]*>[\s\\S]*?<p>([\s\\S]*?)</p>'));
+    const cm = html.match(new RegExp('data-open="' + p.hash + '"[^>]*>[\\s\\S]*?<p>([\\s\\S]*?)</p>'));
     if (cm) d.name = unesc(stripTags(cm[1])).trim();
     const s = html.indexOf('<main class="wrap" id="' + p.view + '"');
     const e = s < 0 ? -1 : html.indexOf('</main>', s);
@@ -487,7 +490,7 @@ function parseDefaults(html) {
       const seg = html.slice(s, e);
       let m = seg.match(/<h1>([\s\S]*?)<\/h1>/); if (m) d.title = unesc(stripTags(m[1])).trim();
       m = seg.match(/<span class="pv-pill">(?:<svg[\s\S]*?<\/svg>)?([\s\S]*?)<\/span>/); if (m) d.pill = unesc(m[1]).trim();
-      const gm = p.grid && seg.match(new RegExp('<div class="pk-grid" id="' + p.grid + '">([\s\\S]*?)</div>'));
+      const gm = p.grid && seg.match(new RegExp('<div class="pk-grid" id="' + p.grid + '">([\\s\\S]*?)</div>'));
       if (gm) {
         const re = /<button[^>]*class="pk"[^>]*data-name="([^"]*)"[^>]*data-price="([^"]*)"[^>]*>\s*<span>([\s\S]*?)<\/span>/g; let b;
         while ((b = re.exec(gm[1]))) d.packages.push({ label: unesc(b[3]).trim(), name: unesc(b[1]), price: Number(b[2]) });
@@ -514,14 +517,14 @@ function applyProducts(html) {
   PRODUCTS.forEach(function (p) {
     const c = P[p.key];
     if (!c) return;
-    if (c.name) html = html.replace(new RegExp('(data-open="' + p.hash + '"[^>]*>[\s\\S]*?<p>)[\s\\S]*?(</p>)'), function (m, a, b) { return a + esc(c.name) + b; });
+    if (c.name) html = html.replace(new RegExp('(data-open="' + p.hash + '"[^>]*>[\\s\\S]*?<p>)[\\s\\S]*?(</p>)'), function (m, a, b) { return a + esc(c.name) + b; });
     const s = html.indexOf('<main class="wrap" id="' + p.view + '"');
     const e = s < 0 ? -1 : html.indexOf('</main>', s);
     if (s < 0 || e < 0) return;
     let seg = html.slice(s, e);
     if (c.title) seg = seg.replace(/(<h1>)[\s\S]*?(<\/h1>)/, function (m, a, b) { return a + esc(c.title) + b; });
     if (c.pill) seg = seg.replace(/(<span class="pv-pill">(?:<svg[\s\S]*?<\/svg>)?)[\s\S]*?(<\/span>)/, function (m, a, b) { return a + esc(c.pill) + b; });
-    if (c.packages && p.grid) seg = seg.replace(new RegExp('(<div class="pk-grid" id="' + p.grid + '">)[\s\\S]*?(</div>)'), function (m, a, b) { return a + '\n' + packagesHtml(c.packages) + '\n      ' + b; });
+    if (c.packages && p.grid) seg = seg.replace(new RegExp('(<div class="pk-grid" id="' + p.grid + '">)[\\s\\S]*?(</div>)'), function (m, a, b) { return a + '\n' + packagesHtml(c.packages) + '\n      ' + b; });
     if (c.rules) seg = seg.replace(/(<ul class="rl">)[\s\S]*?(<\/ul>)/, function (m, a, b) { return a + '\n' + c.rules.map(function (r) { return '        <li>' + esc(r) + '</li>'; }).join('\n') + '\n      ' + b; });
     html = html.slice(0, s) + seg + html.slice(e);
   });
@@ -783,30 +786,9 @@ async function handleApi(req, res, pathname) {
       const client=await pool.connect();try{await client.query('BEGIN');await client.query('INSERT INTO aura_trx_claims(trx_id,user_id,source) VALUES($1,$2,$3)',[trx,u.id,'order']);const q=await client.query('INSERT INTO aura_orders(user_id,product,package_name,player_id,amount,method,trx_id) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id,status',[u.id,b.product,price.name,player,price.price,method,trx]);await client.query('COMMIT');return sendJson(res,201,{order:q.rows[0]});}catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
     }
     if (req.method === 'POST' && pathname === '/api/wallet/purchase') {
-      const u=await requireCustomer(req,res);if(!u)return;
-      const b=await readJson(req,8192);
-      const product=String(b.product||'').trim();
-      const price=packagePrice(product,String(b.packageName||''));
-      const player=String(b.playerId||'').trim();
+      const u=await requireCustomer(req,res);if(!u)return;const b=await readJson(req,8192),price=packagePrice(String(b.product||''),String(b.packageName||'')),player=String(b.playerId||'').trim();
       if(!/^\d{6,20}$/.test(player))return sendJson(res,400,{error:'সঠিক Player ID দিন'});
-      const client=await pool.connect();
-      try{
-        await client.query('BEGIN');
-        const lock=await client.query('SELECT balance FROM aura_users WHERE id=$1 FOR UPDATE',[u.id]);
-        if(!lock.rows[0]){await client.query('ROLLBACK');return sendJson(res,401,{error:'অ্যাকাউন্ট পাওয়া যায়নি; আবার Login করুন'});}
-        const balance=Math.round(Number(lock.rows[0].balance||0)*100)/100;
-        if(balance+0.000001<price.price){
-          await client.query('ROLLBACK');
-          return sendJson(res,400,{error:'Wallet balance পর্যাপ্ত নয়। প্রয়োজন ৳'+price.price.toFixed(2)+'; আপনার আছে ৳'+balance.toFixed(2)+'. আগে Add Money করুন।'});
-        }
-        // Insert order and debit in one transaction: no order is created on low balance.
-        const o=await client.query("INSERT INTO aura_orders(user_id,product,package_name,player_id,amount,method,status) VALUES($1,$2,$3,$4,$5,'wallet','Pending') RETURNING id,status",[u.id,product,price.name,player,price.price]);
-        const debit=await client.query('UPDATE aura_users SET balance=balance-$1 WHERE id=$2 AND balance >= $1 RETURNING balance',[price.price,u.id]);
-        if(!debit.rows[0])throw new Error('Wallet balance পর্যাপ্ত নয়; অর্ডার তৈরি করা হয়নি');
-        await client.query('INSERT INTO aura_wallet_ledger(user_id,kind,amount,reference,note) VALUES($1,\'debit\',$2,$3,$4)',[u.id,price.price,'order:'+o.rows[0].id,'Wallet package purchase']);
-        await client.query('COMMIT');
-        return sendJson(res,201,{order:o.rows[0],balance:Number(debit.rows[0].balance)});
-      }catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
+      const client=await pool.connect();try{await client.query('BEGIN');const lock=await client.query('SELECT balance FROM aura_users WHERE id=$1 FOR UPDATE',[u.id]);if(Number(lock.rows[0].balance)<price.price){await client.query('ROLLBACK');return sendJson(res,400,{error:'Wallet balance পর্যাপ্ত নয়; আগে Add Money করুন'});}const o=await client.query("INSERT INTO aura_orders(user_id,product,package_name,player_id,amount,method,status) VALUES($1,$2,$3,$4,$5,'wallet','Pending') RETURNING id,status",[u.id,b.product,price.name,player,price.price]);await client.query('UPDATE aura_users SET balance=balance-$1 WHERE id=$2',[price.price,u.id]);await client.query('INSERT INTO aura_wallet_ledger(user_id,kind,amount,reference,note) VALUES($1,\'debit\',$2,$3,$4)',[u.id,price.price,'order:'+o.rows[0].id,'Wallet package purchase']);await client.query('COMMIT');return sendJson(res,201,{order:o.rows[0],balance:Number(lock.rows[0].balance)-price.price});}catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
     }
     if (req.method === 'GET' && pathname === '/api/admin/orders') {if(!isAuthed(req))return sendJson(res,401,{error:'Admin login করুন'});const q=await pool.query('SELECT o.id,u.name,u.email,o.product,o.package_name AS \"packageName\",o.player_id AS \"playerId\",o.amount,o.method,o.trx_id AS \"trxId\",o.status,o.created_at FROM aura_orders o JOIN aura_users u ON u.id=o.user_id ORDER BY CASE WHEN o.status=\'Pending\' THEN 0 ELSE 1 END,o.id DESC LIMIT 200');return sendJson(res,200,{orders:q.rows});}
     const orderMatch=pathname.match(/^\/api\/admin\/orders\/(\d+)\/status$/);
